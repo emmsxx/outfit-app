@@ -6,7 +6,7 @@ no build step) that will be added to the owner's phone home screen. Photos are s
 ## Milestones (build in this order, one at a time, and stop after each)
 
 1. **Closet**: add a photo; tag it as top/bottom/shoes, colour, casual/dressy; plus a backup button. (built)
-2. **Mix and match**: swipe to combine pieces, save looks.
+2. **Mix and match**: swipe to combine pieces, save looks. (built)
 3. **Put it online for free.** Home screen icon and offline use fit here.
 4. **AI tagging.**
 5. **AI outfit ideas.**
@@ -20,12 +20,14 @@ no build step) that will be added to the owner's phone home screen. Photos are s
 ## How it works
 
 - `index.html`: the page. `style.css`: the look (colours are variables at the top).
-- `db.js`: storage in the browser's IndexedDB. `app.js`: everything on screen.
+- `db.js`: storage in the browser's IndexedDB. `app.js`: pages, closet and backup.
+  `mix.js`: Mix & match and Saved looks.
 - An item is `{ id, photo, type, colour, style, addedAt }`. `photo` is a shrunken JPEG data URL,
   `type` is top/bottom/shoes, `style` is casual/dressy.
-- A backup is one JSON file: `{ app: "outfit-app", version: 1, exportedAt, items }`.
-  Restoring adds or updates items and never deletes any. Keep old backups restorable, and add
-  saved looks to the backup in milestone 2.
+- A look is `{ id, top, bottom, shoes, addedAt }`, where top/bottom/shoes are item ids and `id` is
+  those three joined, so the same outfit can't be saved twice. Deleting an item deletes its looks.
+- A backup is one JSON file: `{ app: "outfit-app", version: 2, exportedAt, items, looks }`.
+  Version 1 had no looks. Restoring adds or updates and never deletes. Keep old backups restorable.
 - Browser storage belongs to one web address. Moving to a new address (milestone 3) means
   backing up at the old one and restoring at the new one.
 

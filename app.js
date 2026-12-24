@@ -14,16 +14,41 @@ const $ = (id) => document.getElementById(id);
 const form = $("item-form");
 
 let items = [];
+let looks = []; // saved outfits: { id, top, bottom, shoes, addedAt }, holding item ids
 let filter = "all";
 let editing = null; // the item being edited, or null when adding
 let photo = null; // the photo shown in the form
 let photoRequest = 0;
 
+/* ---------- Pages ---------- */
+
+const PAGES = { closet: "My closet", mix: "Mix & match", looks: "Saved looks" };
+let page = "closet";
+
+// The page is in the address (#mix), so the phone's back button works.
+function showPage() {
+  const asked = location.hash.slice(1);
+  page = Object.hasOwn(PAGES, asked) ? asked : "closet";
+  for (const name of Object.keys(PAGES)) $(`page-${name}`).hidden = name !== page;
+  for (const link of document.querySelectorAll("nav a")) {
+    if (link.hash === `#${page}`) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  $("page-title").textContent = document.title = PAGES[page];
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", showPage);
+
 /* ---------- Closet ---------- */
 
 async function refresh() {
-  items = (await db.all()).sort((a, b) => b.addedAt - a.addedAt);
+  const newestFirst = (a, b) => b.addedAt - a.addedAt;
+  const saved = await db.load();
+  items = saved.items.sort(newestFirst);
+  looks = saved.looks.sort(newestFirst);
   render();
+  renderMix();
+  renderLooks();
 }
 
 function render() {
@@ -167,6 +192,10 @@ form.addEventListener("submit", async (event) => {
     $("form-error").textContent = `Please add ${missing.join(", ")}.`;
     return;
   }
+  if (editing && editing.type !== type && looksUsing(editing.id).length) {
+    $("form-error").textContent = "This piece is in a saved look, so its type can't change. Remove the look first.";
+    return;
+  }
 
   const item = {
     id: editing?.id ?? `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
@@ -175,7 +204,7 @@ form.addEventListener("submit", async (event) => {
   };
   $("save-item").disabled = true;
   try {
-    await db.save([item]);
+    await db.save({ items: [item] });
     navigator.storage?.persist?.(); // ask the browser not to clear the closet
     await refresh();
     $("item-dialog").close();
@@ -188,9 +217,11 @@ form.addEventListener("submit", async (event) => {
 });
 
 $("delete-item").addEventListener("click", async () => {
-  if (!confirm("Delete this piece from your closet?")) return;
+  const used = looksUsing(editing.id);
+  const warning = used.length ? ` This also removes ${count(used.length, "saved look")} using it.` : "";
+  if (!confirm(`Delete this piece from your closet?${warning}`)) return;
   try {
-    await db.remove(editing.id);
+    await db.remove({ items: [editing.id], looks: used.map((look) => look.id) });
     await refresh();
     $("item-dialog").close();
     toast("Deleted");
@@ -222,7 +253,7 @@ $("save-backup").addEventListener("click", async () => {
     return;
   }
   const exportedAt = new Date().toISOString();
-  const text = JSON.stringify({ app: "outfit-app", version: 1, exportedAt, items });
+  const text = JSON.stringify({ app: "outfit-app", version: 2, exportedAt, items, looks });
   const file = new File([text], `closet-backup-${exportedAt.slice(0, 10)}.json`, { type: "application/json" });
   try {
     // Phones that support it get the share sheet (Files, Drive…); everything else downloads.
@@ -240,7 +271,7 @@ $("save-backup").addEventListener("click", async () => {
   }
   localStorage.setItem(LAST_BACKUP_KEY, exportedAt);
   showLastBackup();
-  $("backup-message").textContent = `Backup made: ${pieces(items.length)}. Check that the file is where you want it.`;
+  $("backup-message").textContent = `Backup made: ${contents({ items, looks })}. Check that the file is where you want it.`;
 });
 
 function download(file) {
@@ -270,7 +301,7 @@ $("restore-input").addEventListener("change", async (event) => {
   try {
     await db.save(restored);
     await refresh();
-    $("backup-message").textContent = `Restored ${pieces(restored.length)}.`;
+    $("backup-message").textContent = `Restored ${contents(restored)}.`;
   } catch (error) {
     $("backup-message").textContent = storageMessage(error);
   }
@@ -278,11 +309,22 @@ $("restore-input").addEventListener("change", async (event) => {
 
 function readBackup(text) {
   const backup = JSON.parse(text);
-  if (backup.app !== "outfit-app" || backup.version !== 1 || !backup.items.every(isValidItem)) {
+  if (backup.app !== "outfit-app" || ![1, 2].includes(backup.version) || !backup.items.every(isValidItem)) {
     throw new Error("Not a closet backup");
   }
-  return backup.items.map(({ id, photo, type, colour, style, addedAt }) =>
-    ({ id, photo, type, colour, style, addedAt }));
+  const backupLooks = backup.version === 1 ? [] : backup.looks; // version 1 had no looks
+  const ids = new Set(backup.items.map((item) => item.id));
+  if (!backupLooks.every((look) => isValidLook(look, ids))) throw new Error("Broken look");
+  return {
+    items: backup.items.map(({ id, photo, type, colour, style, addedAt }) =>
+      ({ id, photo, type, colour, style, addedAt })),
+    looks: backupLooks.map(({ top, bottom, shoes, addedAt }) =>
+      ({ id: lookId({ top, bottom, shoes }), top, bottom, shoes, addedAt })),
+  };
+}
+
+function isValidLook(look, ids) {
+  return Object.keys(TYPES).every((type) => ids.has(look[type])) && Number.isFinite(look.addedAt);
 }
 
 function isValidItem(item) {
@@ -296,7 +338,8 @@ function isValidItem(item) {
 
 /* ---------- Shared ---------- */
 
-const pieces = (count) => `${count} ${count === 1 ? "piece" : "pieces"}`;
+const count = (number, noun) => `${number} ${noun}${number === 1 ? "" : "s"}`;
+const contents = (saved) => `${count(saved.items.length, "piece")} and ${count(saved.looks.length, "saved look")}`;
 
 function storageMessage(error) {
   return error?.name === "QuotaExceededError"
@@ -316,7 +359,12 @@ for (const button of document.querySelectorAll("[data-close]")) {
   button.addEventListener("click", () => button.closest("dialog").close());
 }
 
-refresh().catch(() => {
-  $("empty").hidden = false;
-  $("empty").textContent = "Your closet couldn't be opened. Private browsing can block storage; try a normal window.";
+// Starts once every script has loaded.
+document.addEventListener("DOMContentLoaded", () => {
+  showPage();
+  refresh().catch(() => {
+    location.hash = "closet";
+    $("empty").hidden = false;
+    $("empty").textContent = "Your closet couldn't be opened. Close any other tabs showing this app and reload. Private browsing can also block storage.";
+  });
 });

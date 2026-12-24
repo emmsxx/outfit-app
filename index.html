@@ -10,22 +10,42 @@
 </head>
 <body>
   <header>
-    <h1>My closet</h1>
+    <h1 id="page-title">My closet</h1>
     <button type="button" id="open-backup" class="button quiet">Backup</button>
   </header>
 
   <main>
-    <div id="filters" class="chips" role="group" aria-label="Show">
-      <button type="button" data-filter="all" aria-pressed="true">All</button>
-      <button type="button" data-filter="top" aria-pressed="false">Tops</button>
-      <button type="button" data-filter="bottom" aria-pressed="false">Bottoms</button>
-      <button type="button" data-filter="shoes" aria-pressed="false">Shoes</button>
-    </div>
-    <p id="empty" hidden></p>
-    <ul id="grid"></ul>
+    <section id="page-closet">
+      <div id="filters" class="chips" role="group" aria-label="Show">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="top" aria-pressed="false">Tops</button>
+        <button type="button" data-filter="bottom" aria-pressed="false">Bottoms</button>
+        <button type="button" data-filter="shoes" aria-pressed="false">Shoes</button>
+      </div>
+      <p id="empty" class="empty" hidden></p>
+      <ul id="grid" class="grid"></ul>
+      <button type="button" id="add" class="button primary">Add a piece</button>
+    </section>
+
+    <section id="page-mix" hidden>
+      <div id="rows"></div>
+      <button type="button" id="heart" class="button quiet" aria-pressed="false">
+        <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.6 3.5 9.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.5 2.4c0 6.2-8.5 11.1-8.5 11.1Z"/></svg>
+        <span id="heart-text">Save look</span>
+      </button>
+    </section>
+
+    <section id="page-looks" hidden>
+      <p id="looks-empty" class="empty">No saved looks yet. Find an outfit you love in Mix &amp; match and tap the heart.</p>
+      <ul id="looks-grid" class="grid"></ul>
+    </section>
   </main>
 
-  <button type="button" id="add" class="button primary">Add a piece</button>
+  <nav aria-label="Pages">
+    <a href="#closet">Closet</a>
+    <a href="#mix">Mix &amp; match</a>
+    <a href="#looks">Saved looks</a>
+  </nav>
   <p id="toast" role="status"></p>
 
   <dialog id="item-dialog" aria-labelledby="item-title">
@@ -71,14 +91,14 @@
 
   <dialog id="backup-dialog" aria-labelledby="backup-title">
     <h2 id="backup-title">Backup</h2>
-    <p>Your closet lives only in this browser. Save a backup file now and then, and keep it somewhere safe.</p>
+    <p>Your closet and saved looks live only in this browser. Save a backup file now and then, and keep it somewhere safe.</p>
     <p id="last-backup" class="muted"></p>
     <div class="stack">
       <button type="button" id="save-backup" class="button primary">Save a backup</button>
       <button type="button" id="restore-backup" class="button quiet">Restore from a backup</button>
       <input type="file" id="restore-input" accept=".json,application/json" hidden>
     </div>
-    <p class="muted">Restoring adds the backed-up pieces. It never removes any.</p>
+    <p class="muted">Restoring adds the backed-up pieces and looks. It never removes any.</p>
     <p id="backup-message" role="status"></p>
     <div class="actions">
       <button type="button" class="button quiet" data-close>Close</button>
@@ -87,5 +107,6 @@
 
   <script src="db.js"></script>
   <script src="app.js"></script>
+  <script src="mix.js"></script>
 </body>
 </html>
