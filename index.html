@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf7f5">
+  <title>My closet</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>My closet</h1>
+    <button type="button" id="open-backup" class="button quiet">Backup</button>
+  </header>
+
+  <main>
+    <div id="filters" class="chips" role="group" aria-label="Show">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="top" aria-pressed="false">Tops</button>
+      <button type="button" data-filter="bottom" aria-pressed="false">Bottoms</button>
+      <button type="button" data-filter="shoes" aria-pressed="false">Shoes</button>
+    </div>
+    <p id="empty" hidden></p>
+    <ul id="grid"></ul>
+  </main>
+
+  <button type="button" id="add" class="button primary">Add a piece</button>
+  <p id="toast" role="status"></p>
+
+  <dialog id="item-dialog" aria-labelledby="item-title">
+    <form id="item-form" novalidate>
+      <h2 id="item-title">Add a piece</h2>
+
+      <label id="photo-picker">
+        <input type="file" id="photo-input" accept="image/*" aria-label="Photo">
+        <img id="photo-preview" alt="Your photo" hidden>
+        <span id="photo-hint">Choose or take a photo</span>
+      </label>
+
+      <fieldset>
+        <legend>Type</legend>
+        <div class="chips">
+          <label><input type="radio" name="type" value="top"><span>Top</span></label>
+          <label><input type="radio" name="type" value="bottom"><span>Bottom</span></label>
+          <label><input type="radio" name="type" value="shoes"><span>Shoes</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Colour <span id="colour-name"></span></legend>
+        <div id="colours"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Style</legend>
+        <div class="chips">
+          <label><input type="radio" name="style" value="casual"><span>Casual</span></label>
+          <label><input type="radio" name="style" value="dressy"><span>Dressy</span></label>
+        </div>
+      </fieldset>
+
+      <p id="form-error" class="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="delete-item" class="button danger" hidden>Delete</button>
+        <button type="button" class="button quiet" data-close>Cancel</button>
+        <button type="submit" id="save-item" class="button primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="backup-dialog" aria-labelledby="backup-title">
+    <h2 id="backup-title">Backup</h2>
+    <p>Your closet lives only in this browser. Save a backup file now and then, and keep it somewhere safe.</p>
+    <p id="last-backup" class="muted"></p>
+    <div class="stack">
+      <button type="button" id="save-backup" class="button primary">Save a backup</button>
+      <button type="button" id="restore-backup" class="button quiet">Restore from a backup</button>
+      <input type="file" id="restore-input" accept=".json,application/json" hidden>
+    </div>
+    <p class="muted">Restoring adds the backed-up pieces. It never removes any.</p>
+    <p id="backup-message" role="status"></p>
+    <div class="actions">
+      <button type="button" class="button quiet" data-close>Close</button>
+    </div>
+  </dialog>
+
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
