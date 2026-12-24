@@ -7,7 +7,7 @@ no build step) that will be added to the owner's phone home screen. Photos are s
 
 1. **Closet**: add a photo; tag it as top/bottom/shoes, colour, casual/dressy; plus a backup button. (built)
 2. **Mix and match**: swipe to combine pieces, save looks. (built)
-3. **Put it online for free.** Home screen icon and offline use fit here.
+3. **Put it online for free**, with a home screen icon and offline use. (built)
 4. **AI tagging.**
 5. **AI outfit ideas.**
 
@@ -24,12 +24,21 @@ no build step) that will be added to the owner's phone home screen. Photos are s
   `mix.js`: Mix & match and Saved looks.
 - An item is `{ id, photo, type, colour, style, addedAt }`. `photo` is a shrunken JPEG data URL,
   `type` is top/bottom/shoes, `style` is casual/dressy.
+- `sw.js`: offline use. Each online open fetches the newest files first, falling back to the saved
+  copy when offline or slow. **Add every new app file to `FILES` in `sw.js`.**
+- `manifest.webmanifest` and `icons/`: the name and icon on the home screen.
 - A look is `{ id, top, bottom, shoes, addedAt }`, where top/bottom/shoes are item ids and `id` is
   those three joined, so the same outfit can't be saved twice. Deleting an item deletes its looks.
 - A backup is one JSON file: `{ app: "outfit-app", version: 2, exportedAt, items, looks }`.
   Version 1 had no looks. Restoring adds or updates and never deletes. Keep old backups restorable.
 - Browser storage belongs to one web address. Moving to a new address (milestone 3) means
   backing up at the old one and restoring at the new one.
+
+## Online
+
+Meant for GitHub Pages, serving `main` at https://emmsxx.github.io/outfit-app/, so pushing publishes.
+On a free GitHub account this needs a public repository, and the site itself is always public. The app lives in a subfolder: keep all paths relative
+(`style.css`, never `/style.css`).
 
 ## Run
 

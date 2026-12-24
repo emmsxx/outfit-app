@@ -359,6 +359,9 @@ for (const button of document.querySelectorAll("[data-close]")) {
   button.addEventListener("click", () => button.closest("dialog").close());
 }
 
+// Makes the app open offline. Browsers only allow this on https and localhost.
+navigator.serviceWorker?.register("sw.js").catch((error) => console.warn("Offline use is unavailable", error));
+
 // Starts once every script has loaded.
 document.addEventListener("DOMContentLoaded", () => {
   showPage();
