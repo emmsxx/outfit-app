@@ -2,4 +2,11 @@
 closet-backup-*.json
 
 # Secrets such as API keys
-.env
+.env*
+.dev.vars*
+!.dev.vars.example
+
+# AI helper: downloaded packages, temporary files, and your own test photos and labels
+node_modules/
+.wrangler/
+worker/photos/

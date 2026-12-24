@@ -1,5 +1,7 @@
 const TYPES = { top: "Top", bottom: "Bottom", shoes: "Shoes" };
 const STYLES = { casual: "Casual", dressy: "Dressy" };
+const SEASONS = ["all year", "spring", "summer", "autumn", "winter"];
+const DESCRIPTION_MAX = 120;
 const COLOURS = {
   white: "#ffffff", cream: "#f6ecd6", beige: "#d9c3a5", brown: "#8a6248",
   grey: "#a9a9ae", black: "#2b2a2e", red: "#c94f55", pink: "#f0b3c4",
@@ -118,6 +120,9 @@ function openForm(item = null) {
   for (const name of ["type", "colour", "style"]) {
     if (item) form.elements[name].value = item[name];
   }
+  // Pieces saved before milestone 4 have no season or description.
+  form.elements.season.value = item?.season ?? "all year";
+  form.elements.description.value = item?.description ?? "";
   $("item-title").textContent = item ? "Edit piece" : "Add a piece";
   $("delete-item").hidden = !item;
   $("save-item").disabled = false;
@@ -133,6 +138,7 @@ function showPhoto(dataUrl) {
   $("photo-preview").hidden = !dataUrl;
   if (dataUrl) $("photo-preview").src = dataUrl;
   $("photo-hint").textContent = dataUrl ? "Change photo" : "Choose or take a photo";
+  resetTagging();
 }
 
 function showColourName() {
@@ -141,13 +147,13 @@ function showColourName() {
 $("colours").addEventListener("change", showColourName);
 
 // Shrinks the photo so the closet stays quick and backups stay small.
-async function shrinkPhoto(file) {
+async function shrinkPhoto(file, maxSide = PHOTO_MAX_SIDE, quality = 0.82) {
   const url = URL.createObjectURL(file);
   try {
     const image = new Image();
     image.src = url;
     await image.decode();
-    const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+    const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -155,7 +161,7 @@ async function shrinkPhoto(file) {
     context.fillStyle = "#fff"; // JPEG has no transparency
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL("image/jpeg", 0.82);
+    return canvas.toDataURL("image/jpeg", quality);
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -184,7 +190,7 @@ $("photo-input").addEventListener("change", async (event) => {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const { type, colour, style } = Object.fromEntries(new FormData(form));
+  const { type, colour, style, season, description } = Object.fromEntries(new FormData(form));
   const missing = [
     !photo && "a photo", !type && "a type", !colour && "a colour", !style && "a style",
   ].filter(Boolean);
@@ -199,7 +205,8 @@ form.addEventListener("submit", async (event) => {
 
   const item = {
     id: editing?.id ?? `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
-    photo, type, colour, style,
+    photo, type, colour, style, season,
+    description: description.trim(),
     addedAt: editing?.addedAt ?? Date.now(),
   };
   $("save-item").disabled = true;
@@ -316,8 +323,8 @@ function readBackup(text) {
   const ids = new Set(backup.items.map((item) => item.id));
   if (!backupLooks.every((look) => isValidLook(look, ids))) throw new Error("Broken look");
   return {
-    items: backup.items.map(({ id, photo, type, colour, style, addedAt }) =>
-      ({ id, photo, type, colour, style, addedAt })),
+    items: backup.items.map(({ id, photo, type, colour, style, addedAt, season = "all year", description = "" }) =>
+      ({ id, photo, type, colour, style, season, description: description.slice(0, DESCRIPTION_MAX), addedAt })),
     looks: backupLooks.map(({ top, bottom, shoes, addedAt }) =>
       ({ id: lookId({ top, bottom, shoes }), top, bottom, shoes, addedAt })),
   };
@@ -333,6 +340,8 @@ function isValidItem(item) {
     && Object.hasOwn(TYPES, item.type)
     && Object.hasOwn(COLOURS, item.colour)
     && Object.hasOwn(STYLES, item.style)
+    && (item.season === undefined || SEASONS.includes(item.season)) // added in milestone 4
+    && (item.description === undefined || typeof item.description === "string")
     && Number.isFinite(item.addedAt);
 }
 

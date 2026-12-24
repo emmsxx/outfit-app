@@ -12,6 +12,7 @@ const FILES = [
   "db.js",
   "app.js",
   "mix.js",
+  "tagging.js",
   "manifest.webmanifest",
   "fonts/bagel-fat-one-latin.woff2",
   "art/sparkles.svg",

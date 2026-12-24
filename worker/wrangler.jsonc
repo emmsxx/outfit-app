@@ -1,0 +1,21 @@
+// Settings for the AI tagging helper. No secrets here: they live in .dev.vars.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "outfit-app-helper",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "vars": {
+    "FAKE_MODE": "false", // .dev.vars can switch this on for your laptop
+    "ALLOWED_ORIGINS": "http://localhost:8000,http://127.0.0.1:8000,https://emmsxx.github.io"
+  },
+  "secrets": {
+    "required": ["ANTHROPIC_API_KEY", "APP_PASSCODE"]
+  },
+  "ratelimits": [
+    // Slows down anyone guessing the passcode (per internet address)
+    { "name": "ATTEMPTS", "namespace_id": "4101", "simple": { "limit": 30, "period": 60 } },
+    // Limits photos tagged, whoever is asking
+    { "name": "TAGGING", "namespace_id": "4102", "simple": { "limit": 15, "period": 60 } }
+  ]
+}

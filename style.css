@@ -324,6 +324,22 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
 #colours span { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgb(90 16 64 / 35%); }
 #colours input:checked + span { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--hot); }
 
+#tagging { display: grid; justify-items: center; gap: 8px; text-align: center; }
+#tagging p { margin: 0; }
+#tag-message:empty { display: none; }
+.field { display: grid; gap: 8px; font-weight: 700; }
+.field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+
 /* At the top, so it never covers the clothes */
 #toast {
   position: fixed;

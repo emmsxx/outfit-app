@@ -63,6 +63,11 @@
         <span id="photo-hint">Choose or take a photo</span>
       </label>
 
+      <div id="tagging" hidden>
+        <button type="button" id="tag-photo" class="button primary">Tag it for me</button>
+        <p id="tag-message" class="muted" role="status"></p>
+      </div>
+
       <fieldset>
         <legend>Type</legend>
         <div class="chips">
@@ -85,11 +90,40 @@
         </div>
       </fieldset>
 
+      <fieldset>
+        <legend>Season</legend>
+        <div class="chips">
+          <label><input type="radio" name="season" value="all year"><span>All year</span></label>
+          <label><input type="radio" name="season" value="spring"><span>Spring</span></label>
+          <label><input type="radio" name="season" value="summer"><span>Summer</span></label>
+          <label><input type="radio" name="season" value="autumn"><span>Autumn</span></label>
+          <label><input type="radio" name="season" value="winter"><span>Winter</span></label>
+        </div>
+      </fieldset>
+
+      <label class="field">Description (optional)
+        <input type="text" name="description" maxlength="120" autocomplete="off">
+      </label>
+
       <p id="form-error" class="error" role="alert"></p>
       <div class="actions">
         <button type="button" id="delete-item" class="button danger" hidden>Delete</button>
         <button type="button" class="button quiet" data-close>Cancel</button>
         <button type="submit" id="save-item" class="button primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="passcode-dialog" aria-labelledby="passcode-title">
+    <form id="passcode-form">
+      <h2 id="passcode-title">Passcode</h2>
+      <label class="field">Type the passcode for your tagging helper. You only need to do this once on this device.
+        <input type="password" id="passcode" autocomplete="off" required>
+      </label>
+      <p id="passcode-error" class="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="button quiet" data-close>Cancel</button>
+        <button type="submit" class="button primary">Continue</button>
       </div>
     </form>
   </dialog>
@@ -113,5 +147,6 @@
   <script src="db.js"></script>
   <script src="app.js"></script>
   <script src="mix.js"></script>
+  <script src="tagging.js"></script>
 </body>
 </html>

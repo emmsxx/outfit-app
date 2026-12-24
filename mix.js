@@ -7,7 +7,7 @@ let activeType = "top"; // the row the arrow keys move
 
 const lookId = (look) => ROW_TYPES.map((type) => look[type]).join("|");
 const looksUsing = (itemId) => looks.filter((look) => ROW_TYPES.some((type) => look[type] === itemId));
-const describe = (item) => `${item.colour} ${item.style} ${item.type}`;
+const describe = (item) => item.description || `${item.colour} ${item.style} ${item.type}`;
 
 /* ---------- Mix & match ---------- */
 

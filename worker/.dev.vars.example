@@ -1,0 +1,10 @@
+# Copy of the settings in .dev.vars, with placeholders. Never put real values in this file.
+
+# true = made-up tags, no key needed, nothing is sent to Claude. false = real tags.
+FAKE_MODE="true"
+
+# Any passcode you like, at least 8 characters. You type it into the app once.
+APP_PASSCODE="change-this-passcode"
+
+# From https://platform.claude.com, under API keys. Only needed when FAKE_MODE is false.
+ANTHROPIC_API_KEY="paste-your-key-here"
