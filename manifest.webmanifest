@@ -1,13 +1,13 @@
 {
-  "name": "My closet",
-  "short_name": "My closet",
+  "name": "Emma's closet",
+  "short_name": "Emma's closet",
   "description": "Mix and match the clothes you own.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fbf7f5",
-  "theme_color": "#fbf7f5",
+  "background_color": "#ffd6ea",
+  "theme_color": "#ffd6ea",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

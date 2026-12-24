@@ -152,12 +152,32 @@ $("heart").addEventListener("click", async () => {
     updateMix();
     renderLooks();
     toast(saved ? "Removed from saved looks" : "Look saved");
+    if (!saved) burstHearts();
   } catch (error) {
     toast(storageMessage(error));
   } finally {
     savingLook = false;
   }
 });
+
+// Decoration only. The hearts spread sideways from the button, behind the clothes.
+function burstHearts() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const burst = document.createElement("span");
+  burst.className = "burst";
+  burst.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 14; i++) {
+    const heart = document.createElement("i");
+    const side = i % 2 ? 1 : -1;
+    heart.style.setProperty("--x", `${side * (60 + Math.random() * 90)}px`);
+    heart.style.setProperty("--y", `${-30 + Math.random() * 50}px`);
+    heart.style.setProperty("--turn", `${-40 + Math.random() * 80}deg`);
+    heart.style.setProperty("--size", `${14 + Math.random() * 14}px`);
+    burst.append(heart);
+  }
+  $("heart").append(burst);
+  setTimeout(() => burst.remove(), 900);
+}
 
 // Left and right change the piece; up and down change the row.
 document.addEventListener("keydown", (event) => {

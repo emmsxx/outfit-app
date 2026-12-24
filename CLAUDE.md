@@ -13,7 +13,16 @@ no build step) that will be added to the owner's phone home screen. Photos are s
 
 ## Rules
 
-- Style: soft pastel, calm, uncluttered.
+- Style: light pink Y2K, cute and fun, like an early 2000s flip phone or a dress-up game.
+  - Background: baby pink fading to soft lilac with a few small sparkles.
+  - Buttons: glossy candy pills with a shine on top that squish when tapped. Secondary ones are silver chrome.
+  - Cards: white or frosted, rounded, pink outline. Accents: hot pink, lilac, a touch of chrome, and
+    small hearts, stars and butterflies.
+  - Headings use Bagel Fat One (`fonts/`, open licence). All other text uses the phone's own plain font.
+  - Uncluttered: decorate edges and background, never on top of clothes photos.
+  - Text must be easy to read (contrast 4.5:1 or better). Respect the reduced motion setting.
+  - Decorations are original art in `art/`. No brand logos or characters. Fonts are stored in the project.
+  - The top bar colour (`theme-color` in `index.html`, and `manifest.webmanifest`) matches `--pink` in `style.css`.
 - **Never put API keys in the code.** This includes files the browser downloads and anything committed to git.
 - Phone first; it should still work on a computer.
 

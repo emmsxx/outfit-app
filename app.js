@@ -22,7 +22,7 @@ let photoRequest = 0;
 
 /* ---------- Pages ---------- */
 
-const PAGES = { closet: "My closet", mix: "Mix & match", looks: "Saved looks" };
+const PAGES = { closet: "Emma's closet", mix: "Mix & match", looks: "Saved looks" };
 let page = "closet";
 
 // The page is in the address (#mix), so the phone's back button works.
