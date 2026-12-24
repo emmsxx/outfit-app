@@ -1,0 +1,5 @@
+# Closet backups contain personal photos
+closet-backup-*.json
+
+# Secrets such as API keys
+.env
