@@ -1,8 +1,12 @@
 // "Tag it for me": sends a small copy of the photo to the helper in worker/, which asks Claude
 // for tags. Everything still works by hand without it.
 
+// Paused: change to true to bring the button back. While it's false, the app never contacts the helper.
+const TAGGING_ON = false;
+
 // The helper only runs on the laptop for now, so elsewhere the button stays hidden.
-const HELPER_URL = ["localhost", "127.0.0.1"].includes(location.hostname) ? "http://127.0.0.1:8787" : "";
+const ON_LAPTOP = ["localhost", "127.0.0.1"].includes(location.hostname);
+const HELPER_URL = TAGGING_ON && ON_LAPTOP ? "http://127.0.0.1:8787" : "";
 const PASSCODE_KEY = "outfit-app-passcode";
 const TAG_PHOTO_MAX_SIDE = 768;
 const TAG_TIMEOUT = 45000;

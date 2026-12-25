@@ -8,7 +8,8 @@ no build step) that will be added to the owner's phone home screen. Photos are s
 1. **Closet**: add a photo; tag it as top/bottom/shoes, colour, casual/dressy; plus a backup button. (built)
 2. **Mix and match**: swipe to combine pieces, save looks. (built)
 3. **Put it online for free**, with a home screen icon and offline use. (built)
-4. **AI tagging**, running on the laptop first. (built, not deployed)
+4. **AI tagging**, running on the laptop first. (**paused** on 2026-12-25: built, but switched off, not
+   deployed, and not yet tried with a real key. Don't continue it until asked.)
 5. **AI outfit ideas.**
 
 ## Rules
@@ -34,8 +35,9 @@ no build step) that will be added to the owner's phone home screen. Photos are s
 - An item is `{ id, photo, type, colour, style, season, description, addedAt }`. `photo` is a shrunken
   JPEG data URL, `type` is top/bottom/shoes, `style` is casual/dressy. Items and backups from before
   milestone 4 have no `season` or `description`, so always allow for that.
-- `tagging.js`: the "Tag it for me" button. It must never get in the way of adding by hand. The button
-  is hidden except on localhost, until the helper is deployed (`HELPER_URL`).
+- `tagging.js`: the "Tag it for me" button. It must never get in the way of adding by hand. It is
+  switched off by `TAGGING_ON = false` at the top of the file. When on, the button shows only on
+  localhost, until the helper is deployed (`HELPER_URL`). Season and description work without it.
 - `worker/`: the tagging helper, a Cloudflare Worker that holds the API key and calls Claude Haiku 5.5.
   See `worker/README.md`. Allowed tags are listed in both `app.js` and `worker/src/tags.js`: change both.
 - Secrets live only in `worker/.dev.vars`, which git ignores. Never print it, commit it or ask for the key.
@@ -60,4 +62,5 @@ On a free GitHub account this needs a public repository, and the site itself is 
 `python -m http.server 8000 --bind 127.0.0.1`, then open http://localhost:8000
 
 Always keep `--bind 127.0.0.1`: without it, anyone on the same Wi-Fi can open every file in this folder,
-including `worker/.dev.vars`. For "Tag it for me", also run `npm run dev` in `worker/`.
+including `worker/.dev.vars`. The app doesn't need the helper. Only when
+`TAGGING_ON` is true, also run `npm run dev` in `worker/`.
