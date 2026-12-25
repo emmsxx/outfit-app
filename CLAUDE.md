@@ -42,15 +42,15 @@ next one.** Skip anything already done. Keep all clothes and looks. Put new data
    key is teal; empty keys are dashed outlines saying Add look). Display: GOING OUT and 1 DINNER. Edit opens the look in
    Mix & match. Deleting a category never deletes looks. **J** is the page See all opens: every look as a tilted instant
    photo with its name and the date it was saved.
-3. **G, New message** (built): a "Wore this" button that saves the date. At most one message a day, inside the app, from a piece not worn
+3. **G, New message** (done): a "Wore this" button that saves the date. At most one message a day, inside the app, from a piece not worn
    in 3 weeks. Layout: the piece large on the aqua screen, a dark dot-matrix panel over the lower part (FROM: YOUR HEELS in
    aqua; MISS ME? YOU HAVEN'T WORN ME IN 3 WEEKS. I'D LOOK SO GOOD WITH YOUR JEANS. XOXO in pink), then "Style them now"
    (teal; opens Mix & match with that piece locked) and "Not today" (pale pink). Display: 1 NEW MESSAGE and the time.
    That piece also gets a small MISS ME? sign in the Closet.
-4. **F, Flip open**: the closed phone when the app starts. A chocolate lid with a teal camera lens; an outer display with the
+4. **F, Flip open** (built): the closed phone when the app starts. A chocolate lid with a teal camera lens; an outer display with the
    time, day and date, a saved look on aqua, and an envelope with 1 NEW MESSAGE; EMMA'S CLOSET below it, a teal "Flip open"
-   button, the hinge, and a peek of the pink keypad. Flips open with a smooth animation, once a day, and can be skipped or
-   turned off.
+   button, the hinge, and a peek of the pink keypad. Flips open with a smooth animation, once a day, and can be
+   turned off. No Skip button: the owner removed it.
 5. **Tidy cut-outs**: an Adjust button with crop, an eraser, a restore brush, undo and zoom. Never change the original photo.
 
 ## Other rules
@@ -93,6 +93,9 @@ next one.** Skip anything already done. Keep all clothes and looks. Put new data
   Looks are numbered from the oldest.
 - Closet: `arrange()` in `app.js` puts each arch in the shorter column, in units of 1% of the wall's width. Pictures are added by
   an IntersectionObserver when an arch comes near and removed when it is far away, to keep phones quick.
+- `flip.js`: the closed phone (`#cover`) lies over the app and is shown at most once a day, at the start or on coming back on a new day.
+  It loads before `<main>`, so the app never flashes past; everything else it uses comes from later files. `<main>` and `<nav>` are inert
+  under it. localStorage `outfit-app-flip` holds the last day it was opened, or "off" (Settings). A new message waits under the lid.
 - `messages.js`: `worn` is a sorted list of days ("2026-12-25", the phone's own time). "Wore this" is in Mix & match (all three pieces),
   a saved look and a piece's form; tapping it again takes today off. A piece writes after 21 days unworn (counted from the day it was
   added if never worn), then rests for 7. Today's message is in localStorage, not in backups. The MISS ME? sign belongs to the piece that

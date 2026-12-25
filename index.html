@@ -14,6 +14,28 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body ontouchstart="" data-page="mix"> <!-- lets iPhones show the button squish -->
+  <!-- The closed phone. It starts hidden: flip.js shows it once a day -->
+  <section id="cover" aria-label="Closed phone" hidden>
+    <div id="lid">
+      <i class="camera"></i>
+      <div class="outer-display">
+        <div class="cover-top">
+          <svg id="cover-time" role="img"></svg>
+          <div><svg id="cover-weekday" role="img"></svg><svg id="cover-date" role="img"></svg></div>
+        </div>
+        <div id="cover-screen" class="glass" aria-hidden="true"></div>
+        <div class="cover-bottom">
+          <svg id="cover-envelope" class="icon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M2 5h20v14H2zM2 5l10 8 10-8"/></svg>
+          <svg id="cover-note" role="img"></svg>
+        </div>
+      </div>
+      <p class="cover-name">Emma's closet</p>
+      <button type="button" id="flip-open">Flip open</button>
+    </div>
+    <div id="cover-base"><i class="hinge"></i><i class="keypad"></i></div>
+  </section>
+  <script src="flip.js"></script>
+
   <main>
     <!-- The same phone, with the closet as a wall of lit arches on its screen -->
     <section id="page-closet" class="phone-page" aria-label="Closet" hidden>
@@ -362,6 +384,7 @@
     <div class="stack">
       <button type="button" id="open-cutouts" class="button quiet">Cut-out options</button>
     </div>
+    <label class="switch"><input type="checkbox" id="flip-on"> Start with the closed phone, once a day</label>
     <div class="actions">
       <button type="button" class="button quiet" data-close>Close</button>
     </div>

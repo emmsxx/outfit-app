@@ -61,6 +61,7 @@ body {
     box-shadow: 0 0 0 1px var(--bronze-dark), 0 14px 40px rgb(38 18 12 / 35%);
   }
   nav { border-radius: 0 0 38px 38px; }
+  #cover { border-radius: 38px; }
 }
 
 h2 { margin: 0 0 14px; color: var(--teal); font-size: 1.25rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
@@ -484,6 +485,85 @@ nav a:focus-visible { outline-color: var(--aqua); outline-offset: -2px; }
 .dial-key.vacant { border: 1px dashed var(--bronze); background: rgb(38 18 12 / 35%); color: var(--pink); }
 .dial-key:focus-visible { outline-color: #fff; }
 
+/* The closed phone, over everything else */
+#cover {
+  --body: linear-gradient(97deg, var(--choc-dark), var(--choc) 7%, var(--choc-light) 19%, #6b4131 30%, var(--choc) 52%, #3c2016 74%, var(--choc-dark));
+  position: fixed;
+  z-index: 3;
+  top: var(--gap);
+  bottom: var(--gap);
+  left: calc(50% - var(--phone) / 2);
+  display: flex;
+  flex-direction: column;
+  width: var(--phone);
+  overflow: hidden;
+  background: var(--body);
+  perspective: 1300px;
+  user-select: none;
+}
+#cover.opening { background: none; }
+#lid {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: calc(11px + env(safe-area-inset-top)) 11px 0;
+  padding: 3.2dvh 0 5.5dvh;
+  border: 1px solid var(--bronze);
+  border-radius: 34px 34px 22px 22px;
+  background:
+    linear-gradient(116deg, transparent 47%, rgb(255 255 255 / 9%) 47.2% 60%, transparent 60.2% 64%, rgb(255 255 255 / 7%) 64.2% 67%, transparent 67.2%),
+    radial-gradient(ellipse at 30% 8%, rgb(219 169 152 / 45%), transparent 45%),
+    var(--body);
+  box-shadow: inset 0 0 0 2px var(--choc-dark), inset 0 0 22px rgb(38 18 12 / 55%);
+  transform-origin: 50% 100%;
+}
+.camera { flex: none; width: 52px; height: 52px; border: 7px solid var(--bronze); border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff 0 5%, var(--aqua-deep) 14%, var(--teal) 42%, #061d1d 78%); box-shadow: 0 3px 6px rgb(38 18 12 / 55%); }
+.outer-display {
+  flex: 1 1 424px;
+  min-height: 0;
+  max-height: 440px;
+  display: flex;
+  flex-direction: column;
+  width: 74%;
+  margin: 3dvh 0 0;
+  padding: 0 9px;
+  border: 10px solid transparent;
+  border-radius: 25px;
+  background:
+    radial-gradient(circle, rgb(219 169 152 / 20%) 0.6px, transparent 0.9px) 0 0 / 3px 3px padding-box,
+    linear-gradient(#1c0b08, #1c0b08) padding-box,
+    linear-gradient(150deg, var(--bronze-light), var(--bronze) 40%, var(--bronze-dark)) border-box;
+  box-shadow: 0 6px 14px rgb(38 18 12 / 50%);
+}
+.outer-display svg { fill: var(--dots); filter: drop-shadow(0 0 3px rgb(255 120 155 / 70%)); }
+.cover-top { flex: none; display: flex; justify-content: space-between; align-items: center; padding: 16px 5px 14px 4px; }
+.cover-top div { display: grid; justify-items: end; gap: 9px; }
+#cover-time { height: 31px; }
+#cover-weekday, #cover-date { height: 12px; }
+#cover-screen { flex: 1; min-height: 0; padding: 8px 0; overflow: hidden; border-radius: 9px; }
+.cover-bottom { flex: none; display: flex; justify-content: center; align-items: center; gap: 9px; height: 52px; }
+.cover-bottom .icon { width: 24px; height: 24px; fill: none; stroke: var(--dots); stroke-width: 2; }
+#cover-note { height: 13px; }
+.cover-name { flex: none; margin: 3.4dvh 0 2.6dvh; color: var(--pink); font: 400 1.9rem/1.2 var(--masthead); letter-spacing: 0.13em; text-indent: 0.13em; text-transform: uppercase; white-space: nowrap; }
+#flip-open {
+  flex: none;
+  width: 180px;
+  height: 56px;
+  border: 2px solid var(--bronze-light);
+  border-radius: 28px;
+  background: var(--teal-gloss);
+  box-shadow: 0 3px 6px rgb(0 0 0 / 40%);
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+#flip-open:focus-visible { outline-color: #fff; }
+#cover-base { flex: none; padding: 9px 15px env(safe-area-inset-bottom); }
+#cover-base .hinge { display: block; height: 34px; margin: 0; border-radius: 12px; }
+.keypad { display: block; height: 34px; margin: 5px 7px 0; border-radius: 10px 10px 0 0; background: linear-gradient(var(--pink), var(--pink-dark)); }
+
 /* A message: the piece on the aqua screen, with its words in dots below */
 .message { display: flex; flex-direction: column; gap: 14px; padding: 18px 15px 15px; }
 #message-piece { position: relative; flex: 1; min-height: 0; container-type: size; }
@@ -553,7 +633,22 @@ nav a:focus-visible { outline-color: var(--aqua); outline-offset: -2px; }
   .nameplate { font-size: 0.875rem; margin-bottom: 3px; }
   .display { height: 30px; }
   .hinge { height: 13px; }
+  .camera { width: 38px; height: 38px; border-width: 5px; }
+  .outer-display { margin-top: 2dvh; }
+  .cover-top { padding: 10px 4px 9px; }
+  #cover-time { height: 24px; }
+  #cover-weekday, #cover-date { height: 10px; }
+  .cover-bottom { height: 38px; }
+  .cover-name { margin: 2dvh 0 1.4dvh; font-size: 1.5rem; }
+  #flip-open { height: 46px; }
+  #cover-base .hinge, .keypad { height: 22px; }
   .controls { gap: 7px 9px; padding-bottom: 9px; }
+}
+/* A phone held sideways: the time, the look and the buttons matter most */
+@media (max-height: 480px) {
+  .camera, .cover-name { display: none; }
+  #lid { padding-top: 8px; }
+  .outer-display { margin: 0 0 8px; }
 }
 @media (max-width: 359px) {
   .screen { --side: 46px; }
@@ -606,6 +701,8 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
 #colours input:checked + span { box-shadow: 0 0 0 3px var(--pink-light), 0 0 0 5px var(--teal); }
 
 #worn-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.switch { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 12px; cursor: pointer; }
+.switch input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--teal); }
 #cutout-tools { display: grid; justify-items: center; gap: 10px; }
 #crop-area { position: relative; width: fit-content; margin: 0 auto; overflow: hidden; border-radius: 12px; touch-action: none; }
 #crop-photo { display: block; max-width: 100%; max-height: 50dvh; }

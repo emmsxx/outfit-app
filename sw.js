@@ -10,6 +10,7 @@ const UPDATE_TIMEOUT = 4000;
 const FILES = [
   "./",
   "style.css",
+  "flip.js",
   "db.js",
   "app.js",
   "mix.js",

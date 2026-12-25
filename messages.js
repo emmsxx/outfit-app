@@ -11,8 +11,6 @@ const MESSAGE_WIDTH = 21; // letters on a line
 let message = null;
 try { message = JSON.parse(localStorage.getItem(MESSAGE_KEY)); } catch { /* start again */ }
 
-const dayOf = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
-const todayIs = () => dayOf(new Date());
 const daysSince = (day) => Math.round((Date.parse(todayIs()) - Date.parse(day)) / 864e5);
 const wornToday = (item) => Boolean(item.worn?.includes(todayIs()));
 // A piece that was never worn counts from the day it was added.
@@ -141,10 +139,10 @@ function dotLines(text) {
   });
 }
 
-function showTime() {
-  const time = new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  drawDots($("message-time"), time.match(/\d+\D\d+/)?.[0].replace(/\D/, ":") ?? "");
-}
+// The time as 12:42, without am or pm.
+const clock = () => new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+  .match(/\d+\D\d+/)?.[0].replace(/\D/, ":") ?? "";
+const showTime = () => drawDots($("message-time"), clock());
 setInterval(() => { if (page === "message") showTime(); }, 5000);
 
 // Runs when the app opens, and when it comes back to the screen on a new day.
@@ -157,7 +155,12 @@ function checkMessages() {
   render();
   location.hash = "message";
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) checkMessages(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  checkMessages();
+  // Phones can keep an app open for days, so a new day closes the phone too, unless something is half done.
+  if (items.length && !document.querySelector("dialog[open]") && !editingLook && !waitingKey && !shuffling && closePhone()) renderCover();
+});
 
 $("style-now").addEventListener("click", () => {
   const piece = messagePiece();

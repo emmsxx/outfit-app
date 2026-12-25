@@ -554,6 +554,8 @@ document.addEventListener("DOMContentLoaded", () => {
   refresh().then(() => {
     if (location.hash === "#message") showPage(); // now that its piece is loaded
     checkMessages();
+    if (location.hash === "#message") showPage(); // the address changes before the page does
+    renderCover();
   }, () => {
     location.hash = "closet";
     $("empty").hidden = false;
