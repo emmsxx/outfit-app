@@ -19,7 +19,8 @@ let items = [];
 let looks = []; // saved outfits: { id, top, bottom, shoes, addedAt }, holding item ids
 let filter = "all";
 let editing = null; // the item being edited, or null when adding
-let photo = null; // the photo shown in the form
+let photo = null; // the original photo in the form
+let cutout = null; // its cut-out sticker, if it has one
 let photoRequest = 0;
 
 /* ---------- Pages ---------- */
@@ -62,9 +63,18 @@ function render() {
     : "Your closet is empty. Add your first piece to get started.";
 }
 
-function createCard(item) {
+// The picture to show for a piece: its cut-out, unless they prefer the original.
+function createPicture(item) {
   const image = document.createElement("img");
-  image.src = item.photo;
+  const sticker = Boolean(item.cutout) && item.show !== "original";
+  image.src = sticker ? item.cutout : item.photo;
+  image.classList.toggle("sticker", sticker);
+  image.draggable = false;
+  return image;
+}
+
+function createCard(item) {
+  const image = createPicture(item);
   image.alt = "";
   image.loading = "lazy";
 
@@ -128,18 +138,28 @@ function openForm(item = null) {
   $("save-item").disabled = false;
   $("form-error").textContent = "";
   showColourName();
-  showPhoto(item?.photo ?? null);
+  showPhoto(item?.photo ?? null, item?.cutout ?? null, item?.show);
   $("item-dialog").showModal();
   $("item-dialog").scrollTop = 0;
 }
 
-function showPhoto(dataUrl) {
+function showPhoto(dataUrl, sticker = null, show = "cutout") {
   photo = dataUrl;
+  cutout = sticker;
   $("photo-preview").hidden = !dataUrl;
-  if (dataUrl) $("photo-preview").src = dataUrl;
+  $("cutout-tools").hidden = !dataUrl;
+  $("show-choice").hidden = !sticker;
+  $("make-cutout").textContent = sticker ? "Redo the cut-out" : "Make a cut-out";
+  form.elements.show.value = sticker ? show : "original";
+  showChosenPicture();
   $("photo-hint").textContent = dataUrl ? "Change photo" : "Choose or take a photo";
   resetTagging();
 }
+
+function showChosenPicture() {
+  if (photo) $("photo-preview").src = form.elements.show.value === "cutout" ? cutout : photo;
+}
+$("show-choice").addEventListener("change", showChosenPicture);
 
 function showColourName() {
   $("colour-name").textContent = form.elements.colour.value;
@@ -180,7 +200,7 @@ $("photo-input").addEventListener("change", async (event) => {
     if (request === photoRequest) showPhoto(dataUrl);
   } catch {
     if (request === photoRequest) {
-      showPhoto(photo);
+      showPhoto(photo, cutout, form.elements.show.value);
       $("form-error").textContent = "That photo couldn't be opened. Please try a JPG or PNG.";
     }
   } finally {
@@ -190,7 +210,7 @@ $("photo-input").addEventListener("change", async (event) => {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const { type, colour, style, season, description } = Object.fromEntries(new FormData(form));
+  const { type, colour, style, season, description, show } = Object.fromEntries(new FormData(form));
   const missing = [
     !photo && "a photo", !type && "a type", !colour && "a colour", !style && "a style",
   ].filter(Boolean);
@@ -205,7 +225,7 @@ form.addEventListener("submit", async (event) => {
 
   const item = {
     id: editing?.id ?? `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
-    photo, type, colour, style, season,
+    photo, cutout, show, type, colour, style, season,
     description: description.trim(),
     addedAt: editing?.addedAt ?? Date.now(),
   };
@@ -323,8 +343,8 @@ function readBackup(text) {
   const ids = new Set(backup.items.map((item) => item.id));
   if (!backupLooks.every((look) => isValidLook(look, ids))) throw new Error("Broken look");
   return {
-    items: backup.items.map(({ id, photo, type, colour, style, addedAt, season = "all year", description = "" }) =>
-      ({ id, photo, type, colour, style, season, description: description.slice(0, DESCRIPTION_MAX), addedAt })),
+    items: backup.items.map(({ id, photo, type, colour, style, addedAt, season = "all year", description = "", cutout = null, show = "original" }) =>
+      ({ id, photo, cutout, show, type, colour, style, season, description: description.slice(0, DESCRIPTION_MAX), addedAt })),
     looks: backupLooks.map(({ top, bottom, shoes, addedAt }) =>
       ({ id: lookId({ top, bottom, shoes }), top, bottom, shoes, addedAt })),
   };
@@ -340,6 +360,8 @@ function isValidItem(item) {
     && Object.hasOwn(TYPES, item.type)
     && Object.hasOwn(COLOURS, item.colour)
     && Object.hasOwn(STYLES, item.style)
+    && (!item.cutout || (typeof item.cutout === "string" && item.cutout.startsWith("data:image/")))
+    && (item.show === undefined || ["cutout", "original"].includes(item.show))
     && (item.season === undefined || SEASONS.includes(item.season)) // added in milestone 4
     && (item.description === undefined || typeof item.description === "string")
     && Number.isFinite(item.addedAt);

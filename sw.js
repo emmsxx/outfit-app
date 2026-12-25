@@ -6,6 +6,7 @@ const CACHE = "outfit-app"; // other sites on the same github.io address share t
 const UPDATE_TIMEOUT = 4000;
 
 // Every file the app needs. Add new files here, or they won't work offline.
+// Not the models or their engine: cutout.js downloads those only when someone agrees.
 const FILES = [
   "./",
   "style.css",
@@ -13,6 +14,8 @@ const FILES = [
   "app.js",
   "mix.js",
   "tagging.js",
+  "cutout.js",
+  "cutout-worker.js",
   "manifest.webmanifest",
   "fonts/bagel-fat-one-latin.woff2",
   "art/sparkles.svg",

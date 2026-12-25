@@ -27,6 +27,7 @@
         <button type="button" data-filter="bottom" aria-pressed="false">Bottoms</button>
         <button type="button" data-filter="shoes" aria-pressed="false">Shoes</button>
       </div>
+      <button type="button" id="open-cutouts" class="button quiet">Cut-out stickers</button>
       <p id="empty" class="empty" hidden></p>
       <ul id="grid" class="grid"></ul>
       <button type="button" id="add" class="button primary">Add a piece</button>
@@ -62,6 +63,14 @@
         <img id="photo-preview" alt="Your photo" hidden>
         <span id="photo-hint">Choose or take a photo</span>
       </label>
+
+      <div id="cutout-tools" hidden>
+        <div id="show-choice" class="chips" role="group" aria-label="Picture to show">
+          <label><input type="radio" name="show" value="cutout"><span>Cut-out</span></label>
+          <label><input type="radio" name="show" value="original"><span>Original</span></label>
+        </div>
+        <button type="button" id="make-cutout" class="button quiet"></button>
+      </div>
 
       <div id="tagging" hidden>
         <button type="button" id="tag-photo" class="button primary">Tag it for me</button>
@@ -114,6 +123,62 @@
     </form>
   </dialog>
 
+  <dialog id="crop-dialog" aria-labelledby="crop-title">
+    <h2 id="crop-title">Make a cut-out</h2>
+    <p>Drag the corners to leave out anything that isn't part of this piece.</p>
+    <div id="crop-area">
+      <img id="crop-photo" alt="Your photo" draggable="false">
+      <div id="crop-box" tabindex="0" role="group" aria-label="Crop area. Arrow keys move it. Shift and arrow keys resize it.">
+        <i data-edges="nw"></i><i data-edges="ne"></i><i data-edges="sw"></i><i data-edges="se"></i>
+      </div>
+    </div>
+    <p id="crop-message" role="status"></p>
+    <div class="actions">
+      <button type="button" class="button quiet" data-close>Cancel</button>
+      <button type="button" id="crop-start" class="button primary">Cut it out</button>
+    </div>
+  </dialog>
+
+  <dialog id="cutouts-dialog" aria-labelledby="cutouts-title">
+    <h2 id="cutouts-title">Cut-out stickers</h2>
+    <p>Turn your photos into stickers. It all happens on this device, and your original photos are always kept.</p>
+    <fieldset id="model-choice" class="chips">
+      <legend>Cut-out maker</legend>
+    </fieldset>
+    <p id="convert-count"></p>
+    <div class="stack">
+      <button type="button" id="convert-start" class="button primary">Make cut-outs</button>
+      <button type="button" id="convert-stop" class="button quiet" hidden>Stop</button>
+    </div>
+    <p id="convert-message" role="status"></p>
+    <div class="actions">
+      <button type="button" class="button quiet" data-close>Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="download-dialog" aria-labelledby="download-title">
+    <h2 id="download-title">Download the cut-out maker?</h2>
+    <p id="download-text"></p>
+    <progress id="download-progress" max="1" aria-label="Download progress" hidden></progress>
+    <p id="download-message" role="status"></p>
+    <div class="stack">
+      <button type="button" id="download-start" class="button primary"></button>
+      <button type="button" id="download-small" class="button quiet"></button>
+      <button type="button" class="button quiet" data-close>Not now</button>
+    </div>
+  </dialog>
+
+  <dialog id="fallback-dialog" aria-labelledby="fallback-title">
+    <form method="dialog">
+      <h2 id="fallback-title">Try the smaller one?</h2>
+      <p>The best quality cut-out maker couldn't finish on this device. The smaller one uses less memory, but its edges can be a little rougher. Your photos are safe.</p>
+      <div class="actions">
+        <button class="button quiet" value="">No thanks</button>
+        <button class="button primary" value="small">Use the smaller one</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="passcode-dialog" aria-labelledby="passcode-title">
     <form id="passcode-form">
       <h2 id="passcode-title">Passcode</h2>
@@ -148,5 +213,6 @@
   <script src="app.js"></script>
   <script src="mix.js"></script>
   <script src="tagging.js"></script>
+  <script src="cutout.js"></script>
 </body>
 </html>

@@ -1,0 +1,3 @@
+# Keep these exactly as they are: the app checks their sizes
+models/** -text
+vendor/** -text

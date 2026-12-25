@@ -113,10 +113,8 @@ function renderMix() {
 }
 
 function createPhoto(item) {
-  const image = document.createElement("img");
-  image.src = item.photo;
+  const image = createPicture(item);
   image.alt = describe(item);
-  image.draggable = false;
   return image;
 }
 

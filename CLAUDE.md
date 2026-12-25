@@ -32,15 +32,22 @@ no build step) that will be added to the owner's phone home screen. Photos are s
 - `index.html`: the page. `style.css`: the look (colours are variables at the top).
 - `db.js`: storage in the browser's IndexedDB. `app.js`: pages, closet and backup.
   `mix.js`: Mix & match and Saved looks.
-- An item is `{ id, photo, type, colour, style, season, description, addedAt }`. `photo` is a shrunken
+- An item is `{ id, photo, cutout, show, type, colour, style, season, description, addedAt }`. `photo` is a shrunken
   JPEG data URL, `type` is top/bottom/shoes, `style` is casual/dressy. Items and backups from before
   milestone 4 have no `season` or `description`, so always allow for that.
 - `tagging.js`: the "Tag it for me" button. It must never get in the way of adding by hand. It is
   switched off by `TAGGING_ON = false` at the top of the file. When on, the button shows only on
   localhost, until the helper is deployed (`HELPER_URL`). Season and description work without it.
+- `cutout.js`: background removal ("cut-out stickers"), on the device only. `cutout-worker.js` runs the model.
+  Models are in `models/`, their engine in `vendor/`. Swap a model in `CUTOUT_MODELS`; new files need new names
+  and exact `bytes`. Never download or load them until someone agrees, so keep them out of `FILES` in `sw.js`.
+  If the big model fails or crashes the app, offer the small one. A piece can always be saved without a cut-out.
+- `item.photo` is always the original. `item.cutout` is a transparent sticker or null, and `item.show` is
+  cutout/original. Pieces from before cut-outs have neither. Show pieces with `createPicture()`.
 - `worker/`: the tagging helper, a Cloudflare Worker that holds the API key and calls Claude Haiku 5.5.
   See `worker/README.md`. Allowed tags are listed in both `app.js` and `worker/src/tags.js`: change both.
 - Secrets live only in `worker/.dev.vars`, which git ignores. Never print it, commit it or ask for the key.
+- The scripts share one global scope, so two functions with the same name silently replace each other. Check first.
 - `sw.js`: offline use. Each online open fetches the newest files first, falling back to the saved
   copy when offline or slow. **Add every new app file to `FILES` in `sw.js`.**
 - `manifest.webmanifest` and `icons/`: the name and icon on the home screen.
