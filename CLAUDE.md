@@ -45,11 +45,16 @@ wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore 
 - **C, night window** (done): from 5pm to 6am by the phone's own clock: the view through the Mix & match window becomes a dusk sky (deep teal
   to rose) with a moon, small stars, hills, cypresses and a little lit house, and warm bulbs around the arch. Display: NIGHT OUT.
   Clothes stay easy to see. An on/off setting ("Night window, Every evening from 5pm") and a preview button.
-- **D, cases and charms** (built): a page opened from "Case and charm, Change" in Settings. Display: MY PHONE and the case's name; the closed phone
+- **D, cases and charms** (done): a page opened from "Case and charm, Change" in Settings. Display: MY PHONE and the case's name; the closed phone
   large on aqua with its charm; below the hinge CASE (Cocoa, Leopard, Blush, Lagoon, Cherry) and CHARM (Butterfly, Pearls, Cherries,
   Shell, None) as rounded swatches, the chosen one ringed teal. The case changes the closed phone and the phone body on every page
   (`--body`). The charm hangs off the closed phone on a string of pearls and swings when it opens. Text stays readable on every case.
-- **E, cut-out eraser**: crop, eraser, restore brush, undo and zoom. Never change the original photo.
+- **E, cut-out eraser** (built): an Adjust button on every piece: crop, eraser, a brush that brings parts back, brush size, undo, zoom, and
+  a tap that removes a leftover patch. It must work well with a finger. Never change the original photo; redraw the outline afterwards.
+  Mix & match sizes pieces to each other like real clothes: the hem slightly wider than the waistband and over it, full-length jeans about
+  twice as long as a normal top's body, shoes slightly narrower than the hips; then the whole outfit is scaled to the window. Sleeves
+  don't count and may hang over the jeans. **Never cut off or stretch a piece.** A Fit button moves and resizes one piece by hand.
+- **F, onto the phone** (next): get the app onto the owner's own phone.
 
 ## Other rules
 
@@ -60,10 +65,10 @@ wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore 
 
 - `index.html`: the page. `style.css`: the look (colours are variables at the top).
 - `db.js`: storage in the browser's IndexedDB. `app.js`: pages, closet and backup.
-  `mix.js`: Mix & match. `looks.js`: Saved looks (speed dial, All looks, categories, saving a look).
+  `mix.js`: Mix & match. `outfit.js`: placing the pieces. `looks.js`: Saved looks (speed dial, All looks, categories, saving a look).
 - The page never scrolls: `<body>` is exactly the screen (header, `<main>`, nav), and only lists inside the screens scroll. `<main>`
   scrolls only on a phone held sideways. The phone's colour is `--body` (see Cases).
-- An item is `{ id, photo, cutout, show, type, colour, style, season, name, description, worn, addedAt }`. `photo` is a shrunken
+- An item is `{ id, photo, cutout, mask, show, type, colour, style, season, name, description, worn, fit, addedAt }`. `photo` is a shrunken
   JPEG data URL, `type` is top/bottom/shoes, `style` is casual/dressy. Items and backups from before
   milestone 4 have no `season` or `description`, and older ones have no `name` or `worn`, so always allow for that. Without a name, `automaticName()` is shown.
 - `tagging.js`: the "Tag it for me" button. It must never get in the way of adding by hand. It is
@@ -73,6 +78,12 @@ wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore 
   Models are in `models/`, their engine in `vendor/`. Swap a model in `CUTOUT_MODELS`; new files need new names
   and exact `bytes`. Never download or load them until someone agrees, so keep them out of `FILES` in `sw.js`.
   If the big model fails or crashes the app, offer the small one. A piece can always be saved without a cut-out.
+- `outfit.js`: `measure()` finds a cut-out's waist, hips and hem; `naturalSizes()` holds the proportions, in waists; `planOutfit()` scales the
+  outfit to its window and is used at every size (`createOutfit()` too). `item.fit` is `{ x, y, size }` in waists, or null, set by the Fit
+  button and kept in backups. In Mix & match each row covers the whole window and is swiped only by its `.grip`.
+- `adjust.js`: the Adjust tool. It edits `kept`, a photo-sized canvas whose see-through parts are removed; the restore brush paints with
+  the photo itself. `item.mask` is that shape as a PNG the size of the photo, or null. Cut-outs from before it have none:
+  `findOnPhoto()` works out where the sticker came from. Anything that sets a new `cutout` must set its `mask` too (`cutOut()` returns both).
 - `item.photo` is always the original. `item.cutout` is a transparent sticker or null, and `item.show` is
   cutout/original. Pieces from before cut-outs have neither. Show pieces with `createPicture()`.
 - `worker/`: the tagging helper, a Cloudflare Worker that holds the API key and calls Claude Haiku 5.5.
@@ -87,8 +98,7 @@ wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore 
   shows the old app once more. Take it out of `FILES` first and delete it in a later release
   (waiting for this: everything in `art/` except `glint.svg`, plus `fonts/bagel-fat-one-latin.woff2` and `fonts/OFL.txt`).
 - `manifest.webmanifest` and `icons/`: the name and icon on the home screen.
-- Mix & match: `document.body.dataset.page` picks each page's look in `style.css`. `fit()` in `mix.js` measures where a cut-out
-  really starts and ends, so the pieces overlap like a real outfit. Locked pieces ignore shuffle, undo, swipes and arrows.
+- Mix & match: `document.body.dataset.page` picks each page's look in `style.css`. Locked pieces ignore shuffle, undo, swipes and arrows.
   Locks and undo steps aren't saved. `pieceName()` finds a word like jeans or heels in the description for labels.
   Looks are numbered from the oldest.
 - Closet: `arrange()` in `app.js` puts each arch in the shorter column, in units of 1% of the wall's width. Pictures are added by
@@ -115,7 +125,7 @@ wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore 
 - A category is `{ id, name, order, keys }`, where `keys` is up to nine look ids or null. Always read keys with `lookOnKey()`: a key
   whose look is gone or has left the category counts as empty. With all nine taken, a look is in the category without a key.
   The three starting categories are made only when the storage is created or upgraded, so deleted ones stay deleted.
-- `createOutfit(look)` draws a look at any size. `--hem` is the room under the top, smaller in small outfits.
+- `createOutfit(look)` draws a look at any size.
 - A backup is one JSON file: `{ app: "outfit-app", version: 3, exportedAt, items, looks, categories, messages, settings }`.
   Version 1 had no looks; version 2 had no categories or look names. Restoring adds or updates and never deletes (`mergeBackup()`). Keep old backups restorable.
 - Browser storage belongs to one web address. Moving to a new address (milestone 3) means

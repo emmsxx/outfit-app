@@ -28,6 +28,8 @@ function lookOnKey(category, key) {
 function createOutfit(look) {
   const outfit = document.createElement("span");
   outfit.className = "outfit";
+  const images = [];
+  const pieces = [];
   for (const type of ROW_TYPES) {
     const item = items.find(({ id }) => id === look[type]);
     if (!item) continue;
@@ -36,9 +38,11 @@ function createOutfit(look) {
     const image = createPicture(item);
     image.alt = "";
     piece.append(image);
-    fit(piece);
+    images.push(image);
+    pieces.push(item);
     outfit.append(piece);
   }
+  dressOutfit(images, pieces);
   return outfit;
 }
 

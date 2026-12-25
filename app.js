@@ -23,6 +23,7 @@ let filter = "all";
 let editing = null; // the item being edited, or null when adding
 let photo = null; // the original photo in the form
 let cutout = null; // its cut-out sticker, if it has one
+let cutoutMask = null; // which parts of the photo the cut-out keeps (adjust.js)
 let photoRequest = 0;
 
 /* ---------- Pages ---------- */
@@ -32,6 +33,7 @@ let page = "mix"; // the page that opens first
 
 // The page is in the address (#mix), so the phone's back button works.
 function showPage() {
+  endFit();
   const asked = location.hash.slice(1);
   page = Object.hasOwn(PAGES, asked) ? asked : "mix";
   if (page === "message") renderMessages();
@@ -249,14 +251,16 @@ function openForm(item = null) {
   $("save-item").disabled = false;
   $("form-error").textContent = "";
   showColourName();
-  showPhoto(item?.photo ?? null, item?.cutout ?? null, item?.show);
+  showPhoto(item?.photo ?? null, item?.cutout ?? null, item?.show, item?.mask);
   $("item-dialog").showModal();
   $("item-dialog").scrollTop = 0;
 }
 
-function showPhoto(dataUrl, sticker = null, show = "cutout") {
+function showPhoto(dataUrl, sticker = null, show = "cutout", mask = null) {
   photo = dataUrl;
   cutout = sticker;
+  cutoutMask = mask;
+  $("cutout-note").textContent = "";
   $("photo-preview").hidden = !dataUrl;
   $("cutout-tools").hidden = !dataUrl;
   $("show-choice").hidden = !sticker;
@@ -311,7 +315,7 @@ $("photo-input").addEventListener("change", async (event) => {
     if (request === photoRequest) showPhoto(dataUrl);
   } catch {
     if (request === photoRequest) {
-      showPhoto(photo, cutout, form.elements.show.value);
+      showPhoto(photo, cutout, form.elements.show.value, cutoutMask);
       $("form-error").textContent = "That photo couldn't be opened. Please try a JPG or PNG.";
     }
   } finally {
@@ -336,10 +340,11 @@ form.addEventListener("submit", async (event) => {
 
   const item = {
     id: editing?.id ?? `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
-    photo, cutout, show, type, colour, style, season,
+    photo, cutout, mask: cutoutMask, show, type, colour, style, season,
     name: name.trim(),
     description: description.trim(),
     worn: editing?.worn ?? [],
+    fit: editing?.photo === photo ? editing.fit ?? null : null, // set in Mix & match; a new photo starts afresh
     addedAt: editing?.addedAt ?? Date.now(),
   };
   $("save-item").disabled = true;
@@ -457,8 +462,8 @@ function readBackup(text) {
   const backupMessages = backup.messages ?? []; // added later
   if (!backupMessages.every(isValidMessage)) throw new Error("Broken message");
   return {
-    items: backup.items.map(({ id, photo, type, colour, style, addedAt, name, worn = [], season = "all year", description = "", cutout = null, show = "original" }) =>
-      ({ id, photo, cutout, show, type, colour, style, season, name: name?.slice(0, PIECE_NAME_MAX), description: description.slice(0, DESCRIPTION_MAX), worn, addedAt })),
+    items: backup.items.map(({ id, photo, type, colour, style, addedAt, name, worn = [], fit, season = "all year", description = "", cutout = null, mask = null, show = "original" }) =>
+      ({ id, photo, cutout, mask, show, type, colour, style, season, name: name?.slice(0, PIECE_NAME_MAX), description: description.slice(0, DESCRIPTION_MAX), worn, fit, addedAt })),
     looks: backupLooks.map(({ top, bottom, shoes, addedAt, name = "", categories: groups = [] }) =>
       ({ id: lookId({ top, bottom, shoes }), top, bottom, shoes, name: name.slice(0, NAME_MAX), categories: groups, addedAt })),
     categories: backupCategories.map(({ id, name, order, keys }) => ({ id, name: name.slice(0, NAME_MAX), order, keys: keys.slice(0, 9) })),
@@ -499,10 +504,10 @@ function mergeBackup(restored) {
     return { id: newIds[category.id], name: category.name, order: own?.order ?? ++order, keys };
   });
   return {
-    // Older backups have no names or days worn, and must not wipe the ones here.
+    // Older backups have no names, days worn or fits, and must not wipe the ones here.
     items: restored.items.map((item) => {
       const own = items.find(({ id }) => id === item.id);
-      return { ...item, name: item.name ?? own?.name ?? "", worn: [...new Set([...item.worn, ...(own?.worn ?? [])])].sort() };
+      return { ...item, name: item.name ?? own?.name ?? "", fit: item.fit !== undefined ? item.fit : own?.fit ?? null, worn: [...new Set([...item.worn, ...(own?.worn ?? [])])].sort() };
     }),
     looks: restored.looks.map((look) => {
       const own = findLook(look.id);
@@ -513,6 +518,9 @@ function mergeBackup(restored) {
   };
 }
 
+const isValidFit = ({ x, y, size }) => [x, y].every((move) => Number.isFinite(move) && Math.abs(move) < 20)
+  && size >= FIT_SIZES[0] && size <= FIT_SIZES[1];
+
 function isValidItem(item) {
   return typeof item.id === "string"
     && typeof item.photo === "string" && item.photo.startsWith("data:image/")
@@ -520,10 +528,12 @@ function isValidItem(item) {
     && Object.hasOwn(COLOURS, item.colour)
     && Object.hasOwn(STYLES, item.style)
     && (!item.cutout || (typeof item.cutout === "string" && item.cutout.startsWith("data:image/")))
+    && (!item.mask || (typeof item.mask === "string" && item.mask.startsWith("data:image/")))
     && (item.show === undefined || ["cutout", "original"].includes(item.show))
     && (item.season === undefined || SEASONS.includes(item.season)) // added in milestone 4
     && (item.name === undefined || typeof item.name === "string")
     && (item.worn === undefined || (Array.isArray(item.worn) && item.worn.every(isDay)))
+    && (item.fit === undefined || item.fit === null || isValidFit(item.fit))
     && (item.description === undefined || typeof item.description === "string")
     && Number.isFinite(item.addedAt);
 }

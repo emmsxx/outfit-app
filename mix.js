@@ -120,7 +120,9 @@ function renderMix() {
     row.track.replaceChildren(...row.pieces.map((item) => {
       const slide = document.createElement("div");
       slide.className = "slide";
-      slide.append(createPhoto(item));
+      const grip = document.createElement("i"); // the part that can be swiped
+      grip.className = "grip";
+      slide.append(createPhoto(item), grip);
       return slide;
     }));
     row.track.hidden = !row.pieces.length;
@@ -130,49 +132,6 @@ function renderMix() {
   $("rows").hidden = !items.length;
   $("mix-empty").hidden = items.length > 0;
   updateMix();
-}
-
-/* Cut-outs have empty space around them. Finding where the piece really starts and ends lets the top,
-   bottom and shoes sit close together. The CSS uses these numbers as fractions of the picture. */
-const edges = new Map(); // cut-out picture -> Promise of its edges
-
-function findEdges(picture) {
-  if (!edges.has(picture)) edges.set(picture, measure(picture));
-  return edges.get(picture);
-}
-
-async function measure(picture) {
-  const image = new Image();
-  image.src = picture;
-  await image.decode();
-  const side = 80;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = side;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  context.drawImage(image, 0, 0, side, side);
-  const { data } = context.getImageData(0, 0, side, side);
-  let [left, top, right, bottom] = [side, side, 0, 0];
-  for (let y = 0; y < side; y++) {
-    for (let x = 0; x < side; x++) {
-      if (data[(y * side + x) * 4 + 3] < 180) continue; // empty, or only the soft shadow
-      left = Math.min(left, x);
-      right = Math.max(right, x + 1);
-      top = Math.min(top, y);
-      bottom = Math.max(bottom, y + 1);
-    }
-  }
-  if (right <= left) return null;
-  return { x: left / side, y: top / side, w: (right - left) / side, h: (bottom - top) / side };
-}
-
-// Works on whatever holds one picture: a slide here, or an arch in the closet.
-async function fit(holder) {
-  const image = holder?.querySelector("img.sticker:not(.fitted)");
-  if (!image) return;
-  const found = await findEdges(image.src).catch(() => null);
-  if (!found) return; // it still shows, just with its usual padding
-  for (const [name, value] of Object.entries(found)) image.style.setProperty(`--${name}`, value);
-  image.classList.add("fitted");
 }
 
 function createPhoto(item) {
@@ -187,7 +146,6 @@ function updateMix() {
     const { track, pieces, previous, next } = rows[type];
     const index = chosenIndex(type);
     [...track.children].forEach((slide, i) => slide.classList.toggle("current", i === index));
-    for (const near of [index, index - 1, index + 1]) fit(track.children[near]);
     previous.hidden = next.hidden = pieces.length < 2 || locked[type];
     if (!pieces.length) locked[type] = false;
     track.classList.toggle("locked", locked[type]);
@@ -211,6 +169,8 @@ function updateMix() {
   $("shuffle").disabled = !ROW_TYPES.some(canShuffle);
   if (!noteTimer) drawDots($("display-left"), mixPrompt());
   drawDots($("display-right"), lookNumber());
+  $("fit-piece").disabled = ROW_TYPES.every((type) => !chosen[type]);
+  placeOutfit();
 }
 
 /* ---------- The little display ---------- */
@@ -314,7 +274,7 @@ $("shuffle").addEventListener("click", async () => {
     if (!calm()) {
       // Have the pictures ready first, so nothing blinks.
       await Promise.race([wait(400), Promise.all(types.flatMap((type) =>
-        [...new Set([...flips[type], chosenIndex(type)])].map((i) => fit(rows[type].track.children[i]))))]);
+        [...new Set([...flips[type], chosenIndex(type)])].map((i) => placeSlide(type, i))))]);
       const last = Math.max(...types.map((type) => flips[type].length));
       for (let step = 0; step <= last; step++) {
         for (const type of types) {
@@ -365,6 +325,7 @@ $("save-look").addEventListener("click", () => {
 
 // What the display says while nothing else is happening.
 function mixPrompt() {
+  if (fitting) return `FIT ${pieceName(chosenPieces()[fitting], fitting)}`.slice(0, 13).trim().toUpperCase();
   if (editingLook) return `EDIT ${lookName(editingLook)}`.slice(0, 13).trim().toUpperCase();
   if (waitingKey) return `FOR ${findCategory(waitingKey.category)?.name ?? ""}`.slice(0, 13).trim().toUpperCase();
   return isNight() ? "NIGHT OUT" : "WHAT TO WEAR?";
@@ -372,7 +333,7 @@ function mixPrompt() {
 
 // Left and right change the piece; up and down change the row.
 document.addEventListener("keydown", (event) => {
-  if (page !== "mix" || document.querySelector("dialog[open]")) return;
+  if (page !== "mix" || fitting || document.querySelector("dialog[open]")) return;
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   const sideways = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
   const upDown = { ArrowUp: -1, ArrowDown: 1 }[event.key];

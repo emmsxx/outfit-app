@@ -84,6 +84,7 @@
           <div id="bulbs" aria-hidden="true"></div>
           <i class="sill"></i>
           <div id="rows"></div>
+          <div id="fit-stage" hidden><i id="fit-box"></i></div>
           <div id="mix-empty" hidden>
             <p>Add a top, a bottom and some shoes, and they'll show up here.</p>
             <a class="button primary" href="#closet">Go to your closet</a>
@@ -100,7 +101,20 @@
           <button type="button" class="key lock" data-lock="bottom" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM12 14.500v2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Bottom</span></button>
           <button type="button" class="key lock" data-lock="shoes" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM12 14.500v2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Shoes</span></button>
         </div>
-        <button type="button" id="wore-outfit" class="key round wide" aria-pressed="false">Wore this</button>
+        <div class="last-keys">
+          <button type="button" id="fit-piece" class="key round">Fit</button>
+          <button type="button" id="wore-outfit" class="key round" aria-pressed="false">Wore this</button>
+        </div>
+        <div id="fit-panel" role="group" aria-label="Fit a piece" hidden>
+          <div class="key-row" role="group" aria-label="Piece to fit">
+            <button type="button" class="key" data-fit="top">Top</button>
+            <button type="button" class="key" data-fit="bottom">Bottom</button>
+            <button type="button" class="key" data-fit="shoes">Shoes</button>
+          </div>
+          <label class="fit-slider"><span>Drag to move. Pinch or slide to resize.</span><input type="range" id="fit-size" min="50" max="200" aria-label="Size"></label>
+          <button type="button" id="fit-reset" class="key left">Reset</button>
+          <button type="button" id="fit-done" class="key right">Done</button>
+        </div>
       </div>
       <p id="mix-status" class="sr-only" role="status"></p>
     </section>
@@ -231,7 +245,11 @@
           <label><input type="radio" name="show" value="cutout"><span>Cut-out</span></label>
           <label><input type="radio" name="show" value="original"><span>Original</span></label>
         </div>
-        <button type="button" id="make-cutout" class="button quiet"></button>
+        <div class="cutout-buttons">
+          <button type="button" id="adjust" class="button primary">Adjust</button>
+          <button type="button" id="make-cutout" class="button quiet"></button>
+        </div>
+        <p id="cutout-note" role="status"></p>
       </div>
 
       <div id="tagging" hidden>
@@ -351,7 +369,7 @@
     <p>Drag the corners to leave out anything that isn't part of this piece.</p>
     <div id="crop-area">
       <img id="crop-photo" alt="Your photo" draggable="false">
-      <div id="crop-box" tabindex="0" role="group" aria-label="Crop area. Arrow keys move it. Shift and arrow keys resize it.">
+      <div id="crop-box" class="crop-box" tabindex="0" role="group" aria-label="Crop area. Arrow keys move it. Shift and arrow keys resize it.">
         <i data-edges="nw"></i><i data-edges="ne"></i><i data-edges="sw"></i><i data-edges="se"></i>
       </div>
     </div>
@@ -359,6 +377,39 @@
     <div class="actions">
       <button type="button" class="button quiet" data-close>Cancel</button>
       <button type="button" id="crop-start" class="button primary">Cut it out</button>
+    </div>
+  </dialog>
+
+  <dialog id="adjust-dialog" aria-labelledby="adjust-title">
+    <div class="adjust-bar">
+      <button type="button" id="adjust-cancel" class="button quiet">Cancel</button>
+      <h2 id="adjust-title">Adjust</h2>
+      <button type="button" id="adjust-done" class="button primary">Done</button>
+    </div>
+    <div class="adjust-view">
+      <canvas id="adjust-stage" aria-label="The piece. Bright parts are kept, faint parts are removed."></canvas>
+      <div id="adjust-frame" hidden>
+        <div id="adjust-crop" class="crop-box" tabindex="0" role="group" aria-label="Crop area. Arrow keys move it. Shift and arrow keys resize it.">
+          <i data-edges="nw"></i><i data-edges="ne"></i><i data-edges="sw"></i><i data-edges="se"></i>
+        </div>
+      </div>
+    </div>
+    <p id="adjust-hint" role="status"></p>
+    <div class="adjust-bar">
+      <button type="button" id="adjust-undo" class="button quiet" disabled>Undo</button>
+      <label id="adjust-size-row"><span id="adjust-size-name">Brush size</span><input type="range" id="adjust-size"></label>
+      <button type="button" id="adjust-keep" class="button primary" hidden>Keep this part</button>
+      <div class="adjust-zoom">
+        <button type="button" id="adjust-out" class="button quiet" aria-label="Zoom out"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <button type="button" id="adjust-in" class="button quiet" aria-label="Zoom in"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+      </div>
+    </div>
+    <div id="adjust-tools" role="radiogroup" aria-label="Tool">
+        <label><input type="radio" name="adjust-tool" value="erase"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 20-5-5a2 2 0 0 1 0-3l8-8a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-8 8zM8 8l8 8M9 20h11"/></svg>Erase</span></label>
+        <label><input type="radio" name="adjust-tool" value="restore"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5-7 7-5-5zM7 12c-4 1-2 5-5 7 4 2 9 1 10-2"/></svg>Restore</span></label>
+        <label><input type="radio" name="adjust-tool" value="patch"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 15 9M17 3v4M15 5h4M20 11v3M18.5 12.5h3M9 4v3M7.5 5.5h3"/></svg>Tap away</span></label>
+        <label><input type="radio" name="adjust-tool" value="crop"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15"/></svg>Crop</span></label>
+        <label><input type="radio" name="adjust-tool" value="move"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Move</span></label>
     </div>
   </dialog>
 
@@ -419,11 +470,13 @@
   <script src="db.js"></script>
   <script src="app.js"></script>
   <script src="mix.js"></script>
+  <script src="outfit.js"></script>
   <script src="looks.js"></script>
   <script src="lines.js"></script>
   <script src="messages.js"></script>
   <script src="night.js"></script>
   <script src="tagging.js"></script>
   <script src="cutout.js"></script>
+  <script src="adjust.js"></script>
 </body>
 </html>

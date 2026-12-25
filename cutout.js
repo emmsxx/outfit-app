@@ -223,7 +223,7 @@ async function loadImage(url) {
   return image;
 }
 
-// Returns a transparent sticker. crop is in fractions of the photo.
+// Returns a transparent sticker, and its mask. crop is in fractions of the photo.
 async function makeSticker(photoUrl, crop, key) {
   const image = await loadImage(photoUrl);
   const source = createCanvas(image.naturalWidth * crop.width, image.naturalHeight * crop.height);
@@ -245,12 +245,17 @@ async function makeSticker(photoUrl, crop, key) {
   context.globalCompositeOperation = "destination-in";
   context.drawImage(maskCanvas, 0, 0, clothes.width, clothes.height);
 
-  return drawSticker(clothes, {
+  // The same shape on the whole photo, for adjusting it later (adjust.js).
+  const whole = createCanvas(image.naturalWidth, image.naturalHeight);
+  whole.getContext("2d").drawImage(maskCanvas, whole.width * crop.x, whole.height * crop.y, source.width, source.height);
+
+  const cutout = drawSticker(clothes, {
     x: (mask.left / size) * clothes.width,
     y: (mask.top / size) * clothes.height,
     width: ((mask.right - mask.left) / size) * clothes.width,
     height: ((mask.bottom - mask.top) / size) * clothes.height,
   });
+  return { cutout, mask: whole.toDataURL("image/png") };
 }
 
 function toModelInput(source, { size, mean, std }) {
@@ -268,6 +273,32 @@ function toModelInput(source, { size, mean, std }) {
   return input;
 }
 
+// Groups touching pixels that aren't 0. Returns each pixel's group (0 for none) and how many of a group's pixels
+// are above `solid`.
+function findGroups(values, width, height, solid) {
+  const group = new Int32Array(width * height);
+  const areas = [0];
+  for (let start = 0; start < values.length; start++) {
+    if (group[start] || values[start] === 0) continue;
+    const id = areas.length;
+    let area = 0;
+    const stack = [start];
+    group[start] = id;
+    while (stack.length) {
+      const i = stack.pop();
+      if (values[i] > solid) area++;
+      const x = i % width;
+      for (const next of [x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, i - width, i + width]) {
+        if (next < 0 || next >= values.length || group[next] || values[next] === 0) continue;
+        group[next] = id;
+        stack.push(next);
+      }
+    }
+    areas.push(area);
+  }
+  return { group, areas };
+}
+
 // Sharpens faint smudges into a clear edge, drops stray specks, and finds the clothes' position.
 function cleanMask(raw, size) {
   let low = Infinity;
@@ -282,27 +313,8 @@ function cleanMask(raw, size) {
     return part * part * (3 - 2 * part);
   });
 
-  // Group touching pixels. Shoes are often two groups, so keep every fairly large one.
-  const group = new Int32Array(size * size);
-  const areas = [0];
-  for (let start = 0; start < values.length; start++) {
-    if (group[start] || values[start] === 0) continue;
-    const id = areas.length;
-    let area = 0;
-    const stack = [start];
-    group[start] = id;
-    while (stack.length) {
-      const i = stack.pop();
-      if (values[i] > 0.5) area++;
-      const x = i % size;
-      for (const next of [x > 0 ? i - 1 : -1, x < size - 1 ? i + 1 : -1, i - size, i + size]) {
-        if (next < 0 || next >= values.length || group[next] || values[next] === 0) continue;
-        group[next] = id;
-        stack.push(next);
-      }
-    }
-    areas.push(area);
-  }
+  // Shoes are often two groups, so keep every fairly large one.
+  const { group, areas } = findGroups(values, size, size, 0.5);
   const largest = areas.reduce((most, area) => Math.max(most, area), 0);
   if (largest < size * size * 0.005) throw new CutoutError("empty");
 
@@ -411,77 +423,81 @@ function offerSmallModel() {
 /* ---------- Cropping ---------- */
 
 const MIN_CROP = 96; // screen pixels, so both corners stay easy to grab
-let crop = { ...WHOLE_PHOTO };
 let cropRun = 0;
 
+// A box to drag over a picture. Places are fractions of `area`. Also used by adjust.js.
+function createCropper(area, box, busy) {
+  let crop = { ...WHOLE_PHOTO };
+
+  function set(next) {
+    crop = next;
+    for (const [side, value] of Object.entries({ left: crop.x, top: crop.y, width: crop.width, height: crop.height })) {
+      box.style[side] = `${value * 100}%`;
+    }
+  }
+
+  // Moves the chosen edges by a fraction of the photo. "move" shifts the whole box.
+  function change(from, edges, dx, dy) {
+    const room = area.getBoundingClientRect();
+    const minWidth = Math.min(from.width, MIN_CROP / room.width);
+    const minHeight = Math.min(from.height, MIN_CROP / room.height);
+    const limit = (value, low, high) => Math.min(high, Math.max(low, value));
+    let left = from.x, top = from.y, right = from.x + from.width, bottom = from.y + from.height;
+    if (edges === "move") {
+      const x = limit(dx, -left, 1 - right);
+      const y = limit(dy, -top, 1 - bottom);
+      left += x; right += x; top += y; bottom += y;
+    } else {
+      if (edges.includes("w")) left = limit(left + dx, 0, right - minWidth);
+      if (edges.includes("e")) right = limit(right + dx, left + minWidth, 1);
+      if (edges.includes("n")) top = limit(top + dy, 0, bottom - minHeight);
+      if (edges.includes("s")) bottom = limit(bottom + dy, top + minHeight, 1);
+    }
+    set({ x: left, y: top, width: right - left, height: bottom - top });
+  }
+
+  box.addEventListener("pointerdown", (event) => {
+    if (busy()) return;
+    event.preventDefault();
+    const room = area.getBoundingClientRect();
+    const edges = event.target.dataset.edges ?? "move";
+    const from = { ...crop };
+    box.setPointerCapture(event.pointerId);
+    box.focus({ preventScroll: true });
+    const drag = (moved) => {
+      if (moved.pointerId !== event.pointerId) return;
+      change(from, edges, (moved.clientX - event.clientX) / room.width, (moved.clientY - event.clientY) / room.height);
+    };
+    const stop = (ended) => {
+      if (ended.pointerId !== event.pointerId) return;
+      box.removeEventListener("pointermove", drag);
+      box.removeEventListener("pointerup", stop);
+      box.removeEventListener("pointercancel", stop);
+    };
+    box.addEventListener("pointermove", drag);
+    box.addEventListener("pointerup", stop);
+    box.addEventListener("pointercancel", stop);
+  });
+
+  // Arrow keys move the box. With Shift, they resize it.
+  box.addEventListener("keydown", (event) => {
+    const [dx, dy] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key] ?? [];
+    if (dx === undefined || busy()) return;
+    event.preventDefault();
+    change(crop, event.shiftKey ? "se" : "move", dx * 0.03, dy * 0.03);
+  });
+
+  return { set, get: () => crop };
+}
+
+const cropper = createCropper($("crop-area"), $("crop-box"), () => $("crop-start").disabled);
+
 $("make-cutout").addEventListener("click", () => {
-  crop = { ...WHOLE_PHOTO };
+  cropper.set({ ...WHOLE_PHOTO });
   $("crop-photo").src = photo;
   $("crop-message").textContent = "";
   $("crop-start").disabled = false;
-  drawCrop();
   $("crop-dialog").showModal();
-});
-
-function drawCrop() {
-  const { style } = $("crop-box");
-  style.left = `${crop.x * 100}%`;
-  style.top = `${crop.y * 100}%`;
-  style.width = `${crop.width * 100}%`;
-  style.height = `${crop.height * 100}%`;
-}
-
-// Moves the chosen edges by a fraction of the photo. "move" shifts the whole box.
-function changeCrop(from, edges, dx, dy) {
-  const area = $("crop-area").getBoundingClientRect();
-  const minWidth = Math.min(1, MIN_CROP / area.width);
-  const minHeight = Math.min(1, MIN_CROP / area.height);
-  const limit = (value, low, high) => Math.min(high, Math.max(low, value));
-  let left = from.x, top = from.y, right = from.x + from.width, bottom = from.y + from.height;
-  if (edges === "move") {
-    const x = limit(dx, -left, 1 - right);
-    const y = limit(dy, -top, 1 - bottom);
-    left += x; right += x; top += y; bottom += y;
-  } else {
-    if (edges.includes("w")) left = limit(left + dx, 0, right - minWidth);
-    if (edges.includes("e")) right = limit(right + dx, left + minWidth, 1);
-    if (edges.includes("n")) top = limit(top + dy, 0, bottom - minHeight);
-    if (edges.includes("s")) bottom = limit(bottom + dy, top + minHeight, 1);
-  }
-  crop = { x: left, y: top, width: right - left, height: bottom - top };
-  drawCrop();
-}
-
-$("crop-box").addEventListener("pointerdown", (event) => {
-  if ($("crop-start").disabled) return;
-  event.preventDefault();
-  const box = $("crop-box");
-  const area = $("crop-area").getBoundingClientRect();
-  const edges = event.target.dataset.edges ?? "move";
-  const from = { ...crop };
-  box.setPointerCapture(event.pointerId);
-  box.focus({ preventScroll: true });
-  const drag = (moved) => {
-    if (moved.pointerId !== event.pointerId) return;
-    changeCrop(from, edges, (moved.clientX - event.clientX) / area.width, (moved.clientY - event.clientY) / area.height);
-  };
-  const stop = (ended) => {
-    if (ended.pointerId !== event.pointerId) return;
-    box.removeEventListener("pointermove", drag);
-    box.removeEventListener("pointerup", stop);
-    box.removeEventListener("pointercancel", stop);
-  };
-  box.addEventListener("pointermove", drag);
-  box.addEventListener("pointerup", stop);
-  box.addEventListener("pointercancel", stop);
-});
-
-// Arrow keys move the box. With Shift, they resize it.
-$("crop-box").addEventListener("keydown", (event) => {
-  const [dx, dy] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key] ?? [];
-  if (dx === undefined || $("crop-start").disabled) return;
-  event.preventDefault();
-  changeCrop(crop, event.shiftKey ? "se" : "move", dx * 0.03, dy * 0.03);
 });
 
 $("crop-start").addEventListener("click", async () => {
@@ -489,9 +505,9 @@ $("crop-start").addEventListener("click", async () => {
   $("crop-start").disabled = true;
   $("crop-message").textContent = "Cutting out… this can take a little while.";
   try {
-    const sticker = await cutOut(photo, crop);
+    const made = await cutOut(photo, cropper.get());
     if (run !== cropRun) return;
-    showPhoto(photo, sticker);
+    showPhoto(photo, made.cutout, "cutout", made.mask);
     $("crop-dialog").close();
   } catch (error) {
     if (run !== cropRun) return;
@@ -532,7 +548,7 @@ function showConvertCount() {
 // One piece at a time, saving each before starting the next, so nothing is lost if it stops.
 async function convertAll() {
   const waiting = withoutCutout().map((item) => item.id);
-  let made = 0;
+  let finished = 0;
   let skipped = 0;
   let problem = "";
   converting = true;
@@ -540,9 +556,9 @@ async function convertAll() {
   for (const [index, id] of waiting.entries()) {
     $("convert-message").textContent = `Making cut-out ${index + 1} of ${waiting.length}…`;
     const item = items.find((candidate) => candidate.id === id);
-    let cutout;
+    let made;
     try {
-      cutout = await cutOut(item.photo);
+      made = await cutOut(item.photo);
     } catch (error) {
       if (error.kind === "empty" || error.name === "EncodingError") {
         skipped++;
@@ -553,10 +569,10 @@ async function convertAll() {
     }
     if (!converting) break;
     try {
-      const converted = { ...item, cutout, show: "cutout" };
+      const converted = { ...item, ...made, show: "cutout" };
       await db.save({ items: [converted] });
       items[items.indexOf(item)] = converted;
-      made++;
+      finished++;
       showConvertCount();
     } catch (error) {
       problem = storageMessage(error);
@@ -569,7 +585,7 @@ async function convertAll() {
   showConvertCount();
   $("convert-message").textContent = [
     problem,
-    `Made ${count(made, "cut-out")}.`,
+    `Made ${count(finished, "cut-out")}.`,
     skipped && `Couldn't find the clothes in ${count(skipped, "photo")}. Open ${skipped === 1 ? "it" : "them"} from your closet to crop and try again.`,
     "Your original photos are all kept.",
   ].filter(Boolean).join(" ");
