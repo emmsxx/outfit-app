@@ -72,8 +72,30 @@
           <button type="button" class="key lock" data-lock="bottom" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM12 14.500v2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Bottom</span></button>
           <button type="button" class="key lock" data-lock="shoes" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM12 14.500v2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Shoes</span></button>
         </div>
+        <button type="button" id="wore-outfit" class="key wide" aria-pressed="false">Wore this</button>
       </div>
       <p id="mix-status" class="sr-only" role="status"></p>
+    </section>
+
+    <!-- A message from a piece that hasn't been worn for a while -->
+    <section id="page-message" class="phone-page" aria-label="New message" hidden>
+      <p class="nameplate">Emma's closet</p>
+      <div class="display"><svg id="message-title" role="img"></svg><svg id="message-time" role="img"></svg></div>
+      <div class="bezel">
+        <div class="screen glass message">
+          <div id="message-piece"></div>
+          <div class="message-panel">
+            <p id="message-words" class="sr-only"></p>
+            <div id="message-from" aria-hidden="true"></div>
+            <div id="message-text" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+      <i class="hinge"></i>
+      <div class="controls answers">
+        <button type="button" id="style-now" class="key big">Style them now</button>
+        <button type="button" id="not-today" class="key">Not today</button>
+      </div>
     </section>
 
     <!-- Speed dial: the chosen look on the screen, and nine keys for each category -->
@@ -189,6 +211,11 @@
         <input type="text" name="description" maxlength="120" autocomplete="off">
       </label>
 
+      <div id="worn-row" hidden>
+        <span id="last-worn"></span>
+        <button type="button" id="wore-item" class="button quiet" aria-pressed="false">Wore this</button>
+      </div>
+
       <p id="form-error" class="error" role="alert"></p>
       <div class="actions">
         <button type="button" id="delete-item" class="button danger" hidden>Delete</button>
@@ -213,6 +240,7 @@
       <div class="stack">
         <button type="submit" id="look-save" class="button primary"></button>
         <button type="button" id="look-save-new" class="button quiet">Save as a new look</button>
+        <button type="button" id="wore-look" class="button quiet" aria-pressed="false">Wore this</button>
         <button type="button" id="look-edit" class="button quiet">Edit in Mix &amp; match</button>
       </div>
       <div class="actions">
@@ -343,6 +371,7 @@
   <script src="app.js"></script>
   <script src="mix.js"></script>
   <script src="looks.js"></script>
+  <script src="messages.js"></script>
   <script src="tagging.js"></script>
   <script src="cutout.js"></script>
 </body>

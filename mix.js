@@ -206,6 +206,7 @@ function updateMix() {
   const saved = looks.some((look) => look.id === lookId(chosen));
   $("save-look").disabled = ROW_TYPES.some((type) => !chosen[type]);
   $("save-look").textContent = saved ? "Saved" : "Save";
+  updateWorn();
   $("undo").disabled = undoStep() < 0;
   $("shuffle").disabled = !ROW_TYPES.some(canShuffle);
   if (!noteTimer) drawDots($("display-left"), mixPrompt());

@@ -252,7 +252,8 @@ function openLookForm(look = null) {
   $("look-save").textContent = saved || old ? "Save changes" : "Save";
   $("look-save-new").hidden = Boolean(saved) || !old;
   $("look-edit").hidden = !saved || page === "mix";
-  $("look-delete").hidden = !saved;
+  $("look-delete").hidden = $("wore-look").hidden = !saved;
+  updateWorn();
   $("look-dialog").showModal();
 }
 

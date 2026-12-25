@@ -27,16 +27,20 @@ let photoRequest = 0;
 
 /* ---------- Pages ---------- */
 
-const PAGES = { closet: "Emma's closet", mix: "Mix & match", looks: "Saved looks", "all-looks": "All looks" };
+const PAGES = { closet: "Emma's closet", mix: "Mix & match", looks: "Saved looks", "all-looks": "All looks", message: "New message" };
 let page = "mix"; // the page that opens first
 
 // The page is in the address (#mix), so the phone's back button works.
 function showPage() {
   const asked = location.hash.slice(1);
   page = Object.hasOwn(PAGES, asked) ? asked : "mix";
+  if (page === "message") {
+    if (messagePiece()) renderMessage();
+    else page = "mix"; // it has gone, or the closet is still loading
+  }
   for (const name of Object.keys(PAGES)) $(`page-${name}`).hidden = name !== page;
   for (const link of document.querySelectorAll("nav a")) {
-    if (link.hash === `#${page === "all-looks" ? "looks" : page}`) link.setAttribute("aria-current", "page");
+    if (link.hash === `#${{ "all-looks": "looks", message: "mix" }[page] ?? page}`) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   document.body.dataset.page = page;
@@ -150,6 +154,15 @@ function createNiche(item) {
   button.className = "niche";
   button.setAttribute("aria-label", `Edit ${item.name || item.description || `${automaticName(item)}, ${item.style}`}`);
   button.append(arch, shelf, caption);
+  if (missesYou(item)) {
+    const sign = document.createElement("span");
+    sign.className = "miss-me";
+    const dots = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    drawDots(dots, "MISS ME?");
+    sign.append(dots);
+    button.append(sign);
+    button.setAttribute("aria-label", `${button.getAttribute("aria-label")}. Misses you`);
+  }
   button.addEventListener("click", () => openForm(item));
 
   const entry = document.createElement("li");
@@ -228,7 +241,8 @@ function openForm(item = null) {
   form.elements.season.value = item?.season ?? "all year";
   form.elements.description.value = item?.description ?? "";
   $("item-title").textContent = item ? "Edit piece" : "Add a piece";
-  $("delete-item").hidden = !item;
+  $("delete-item").hidden = $("worn-row").hidden = !item;
+  updateWorn();
   $("save-item").disabled = false;
   $("form-error").textContent = "";
   showColourName();
@@ -322,6 +336,7 @@ form.addEventListener("submit", async (event) => {
     photo, cutout, show, type, colour, style, season,
     name: name.trim(),
     description: description.trim(),
+    worn: editing?.worn ?? [],
     addedAt: editing?.addedAt ?? Date.now(),
   };
   $("save-item").disabled = true;
@@ -440,8 +455,8 @@ function readBackup(text) {
   const backupCategories = backup.version < 3 ? [] : backup.categories; // added in version 3
   if (!backupCategories.every(isValidCategory)) throw new Error("Broken category");
   return {
-    items: backup.items.map(({ id, photo, type, colour, style, addedAt, name, season = "all year", description = "", cutout = null, show = "original" }) =>
-      ({ id, photo, cutout, show, type, colour, style, season, name: name?.slice(0, PIECE_NAME_MAX), description: description.slice(0, DESCRIPTION_MAX), addedAt })),
+    items: backup.items.map(({ id, photo, type, colour, style, addedAt, name, worn = [], season = "all year", description = "", cutout = null, show = "original" }) =>
+      ({ id, photo, cutout, show, type, colour, style, season, name: name?.slice(0, PIECE_NAME_MAX), description: description.slice(0, DESCRIPTION_MAX), worn, addedAt })),
     looks: backupLooks.map(({ top, bottom, shoes, addedAt, name = "", categories: groups = [] }) =>
       ({ id: lookId({ top, bottom, shoes }), top, bottom, shoes, name: name.slice(0, NAME_MAX), categories: groups, addedAt })),
     categories: backupCategories.map(({ id, name, order, keys }) => ({ id, name: name.slice(0, NAME_MAX), order, keys: keys.slice(0, 9) })),
@@ -478,8 +493,11 @@ function mergeBackup(restored) {
     return { id: newIds[category.id], name: category.name, order: own?.order ?? ++order, keys };
   });
   return {
-    // Backups from before pieces had names mustn't wipe them.
-    items: restored.items.map((item) => ({ ...item, name: item.name ?? items.find(({ id }) => id === item.id)?.name ?? "" })),
+    // Older backups have no names or days worn, and must not wipe the ones here.
+    items: restored.items.map((item) => {
+      const own = items.find(({ id }) => id === item.id);
+      return { ...item, name: item.name ?? own?.name ?? "", worn: [...new Set([...item.worn, ...(own?.worn ?? [])])].sort() };
+    }),
     looks: restored.looks.map((look) => {
       const own = findLook(look.id);
       const groups = look.categories.map((id) => newIds[id] ?? id);
@@ -499,6 +517,7 @@ function isValidItem(item) {
     && (item.show === undefined || ["cutout", "original"].includes(item.show))
     && (item.season === undefined || SEASONS.includes(item.season)) // added in milestone 4
     && (item.name === undefined || typeof item.name === "string")
+    && (item.worn === undefined || (Array.isArray(item.worn) && item.worn.every((day) => /^\d{4}-\d\d-\d\d$/.test(day) && !isNaN(Date.parse(day)))))
     && (item.description === undefined || typeof item.description === "string")
     && Number.isFinite(item.addedAt);
 }
@@ -532,7 +551,10 @@ navigator.serviceWorker?.register("sw.js").catch((error) => console.warn("Offlin
 // Starts once every script has loaded.
 document.addEventListener("DOMContentLoaded", () => {
   showPage();
-  refresh().catch(() => {
+  refresh().then(() => {
+    if (location.hash === "#message") showPage(); // now that its piece is loaded
+    checkMessages();
+  }, () => {
     location.hash = "closet";
     $("empty").hidden = false;
     $("empty").textContent = "Your closet couldn't be opened. Close any other tabs showing this app and reload. Private browsing can also block storage.";

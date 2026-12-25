@@ -86,6 +86,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .button.primary { background: var(--teal-gloss); color: #fff; }
 .button.quiet { background: var(--pink-gloss); border-color: var(--bronze); }
+.button[aria-pressed="true"] { background: var(--teal-gloss); border-color: var(--teal); color: #fff; }
 .button.danger { background: none; border-color: transparent; color: var(--teal); margin-right: auto; padding-left: 0; }
 .button.round { display: grid; place-items: center; flex: none; width: 38px; height: 38px; min-height: 0; padding: 0; color: #fff; }
 /* Slim buttons still get a finger-sized area to tap */
@@ -350,6 +351,7 @@ nav a:focus-visible { outline-color: var(--aqua); outline-offset: -2px; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs .key { flex: 1 0 auto; padding: 0 13px; }
 .key-row { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px; overflow: hidden; border: 1px solid var(--bronze-dark); border-radius: 16px; background: var(--bronze-dark); }
+.key.wide, .key.back { grid-column: 1 / -1; border-radius: 24px; }
 .key-row.with-end { grid-template-columns: minmax(0, 1fr) 49px; }
 .key-row .key { border: 0; }
 .lock { display: flex; align-items: center; justify-content: center; gap: 7px; }
@@ -396,7 +398,7 @@ nav a:focus-visible { outline-color: var(--aqua); outline-offset: -2px; }
     radial-gradient(ellipse at 10% 80%, rgb(138 84 67 / 18%), transparent 36%) 0 0 / 100% 700px;
 }
 #grid[hidden] { display: none; }
-.niche { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: center; transition: filter 0.15s; }
+.niche { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; text-align: center; transition: filter 0.15s; }
 .niche:active { filter: brightness(1.05); }
 .niche:focus-visible { outline-color: var(--choc-dark); outline-offset: 3px; border-radius: 8px; }
 /* Set back into the wall, with a warm light at the top */
@@ -482,6 +484,35 @@ nav a:focus-visible { outline-color: var(--aqua); outline-offset: -2px; }
 .dial-key.vacant { border: 1px dashed var(--bronze); background: rgb(38 18 12 / 35%); color: var(--pink); }
 .dial-key:focus-visible { outline-color: #fff; }
 
+/* A message: the piece on the aqua screen, with its words in dots below */
+.message { display: flex; flex-direction: column; gap: 14px; padding: 18px 15px 15px; }
+#message-piece { position: relative; flex: 1; min-height: 0; container-type: size; }
+#message-piece img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+#message-piece img.fitted {
+  --size: min(88cqw / var(--w), 96cqh / var(--h));
+  inset: auto;
+  left: calc(50cqw - (var(--x) + var(--w) / 2) * var(--size));
+  top: calc(50cqh - (var(--y) + var(--h) / 2) * var(--size));
+  width: var(--size);
+  height: var(--size);
+  max-width: none;
+}
+.message-panel {
+  flex: none;
+  padding: 17px;
+  border: 1px solid var(--bronze-dark);
+  border-radius: 17px;
+  background: radial-gradient(circle, rgb(219 169 152 / 20%) 0.6px, transparent 0.9px) 0 0 / 3px 3px, #1c0b08;
+  box-shadow: 0 5px 12px rgb(26 80 79 / 45%);
+}
+.message-panel svg { display: block; margin-top: 12px; fill: var(--dots); filter: drop-shadow(0 0 3px rgb(255 120 155 / 70%)); }
+#message-from svg { margin: 0 0 6px; fill: var(--aqua); filter: none; }
+.answers { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-bottom: 18px; }
+.answers .key { border-radius: 40px; }
+.answers .key.big { --big: 56px; }
+.miss-me { position: absolute; top: -7px; left: 50%; padding: 4px 6px; border: 1px solid var(--bronze); border-radius: 5px; background: #1c0b08; translate: -50%; }
+.miss-me svg { display: block; height: 9px; fill: var(--dots); }
+
 /* All looks: tilted instant photos on the wall */
 #photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 5cqw 6cqw; padding: 6cqw 6cqw 8cqw; }
 .instant-photo {
@@ -501,7 +532,7 @@ nav a:focus-visible { outline-color: var(--aqua); outline-offset: -2px; }
 .instant-photo b, .instant-photo small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .instant-photo b { margin-top: 2cqw; font-weight: 600; line-height: 1.3; }
 .instant-photo small { font-size: 0.8125rem; line-height: 1.35; }
-.key.back { grid-column: 1 / -1; display: grid; place-items: center; border-radius: 24px; text-decoration: none; }
+.key.back { display: grid; place-items: center; text-decoration: none; }
 
 /* The dialogs for looks */
 #look-preview { --hem: 5px; height: 170px; padding: 8px; border-radius: var(--radius); background: radial-gradient(ellipse, var(--aqua-light), var(--aqua)); }
@@ -529,7 +560,7 @@ nav a:focus-visible { outline-color: var(--aqua); outline-offset: -2px; }
   .display { padding: 0 8px; }
   .display svg { height: 13px; }
   .key { font-size: 0.9375rem; }
-  .controls:not(.dial) { grid-template-columns: 1fr 100px 1fr; }
+  .controls:not(.dial, .answers) { grid-template-columns: 1fr 100px 1fr; }
   nav a { font-size: 0.9375rem; }
 }
 
@@ -574,6 +605,7 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
 #colours span { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgb(38 18 12 / 35%); }
 #colours input:checked + span { box-shadow: 0 0 0 3px var(--pink-light), 0 0 0 5px var(--teal); }
 
+#worn-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 #cutout-tools { display: grid; justify-items: center; gap: 10px; }
 #crop-area { position: relative; width: fit-content; margin: 0 auto; overflow: hidden; border-radius: 12px; touch-action: none; }
 #crop-photo { display: block; max-width: 100%; max-height: 50dvh; }

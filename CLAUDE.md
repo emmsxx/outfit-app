@@ -36,13 +36,13 @@ next one.** Skip anything already done. Keep all clothes and looks. Put new data
 1. **I, Closet** (done): a plaster wall with each piece in its own lit arch on a bronze shelf, two columns, different heights, no
    cards. Display: MY CLOSET and the number of pieces. Only the wall scrolls. Below the hinge: type tabs, then Search, Add
    piece and Settings (backup, restore and cut-out options). Pictures load while scrolling.
-2. **H, Speed dial** (built, with J): the first thing in Saved looks. Unlimited looks, each in one or more categories: Office, Casual, Going
+2. **H, Speed dial** (done, with J): the first thing in Saved looks. Unlimited looks, each in one or more categories: Office, Casual, Going
    out, plus their own. Layout: the chosen look on an aqua screen with See all (top left) and Edit (top right); below the
    hinge, category tabs with +; then keys 1 to 9 per category (number in Anton, name like Dinner, small outfit; the chosen
    key is teal; empty keys are dashed outlines saying Add look). Display: GOING OUT and 1 DINNER. Edit opens the look in
    Mix & match. Deleting a category never deletes looks. **J** is the page See all opens: every look as a tilted instant
    photo with its name and the date it was saved.
-3. **G, New message**: a "Wore this" button that saves the date. At most one message a day, inside the app, from a piece not worn
+3. **G, New message** (built): a "Wore this" button that saves the date. At most one message a day, inside the app, from a piece not worn
    in 3 weeks. Layout: the piece large on the aqua screen, a dark dot-matrix panel over the lower part (FROM: YOUR HEELS in
    aqua; MISS ME? YOU HAVEN'T WORN ME IN 3 WEEKS. I'D LOOK SO GOOD WITH YOUR JEANS. XOXO in pink), then "Style them now"
    (teal; opens Mix & match with that piece locked) and "Not today" (pale pink). Display: 1 NEW MESSAGE and the time.
@@ -63,9 +63,9 @@ next one.** Skip anything already done. Keep all clothes and looks. Put new data
 - `index.html`: the page. `style.css`: the look (colours are variables at the top).
 - `db.js`: storage in the browser's IndexedDB. `app.js`: pages, closet and backup.
   `mix.js`: Mix & match. `looks.js`: Saved looks (speed dial, All looks, categories, saving a look).
-- An item is `{ id, photo, cutout, show, type, colour, style, season, name, description, addedAt }`. `photo` is a shrunken
+- An item is `{ id, photo, cutout, show, type, colour, style, season, name, description, worn, addedAt }`. `photo` is a shrunken
   JPEG data URL, `type` is top/bottom/shoes, `style` is casual/dressy. Items and backups from before
-  milestone 4 have no `season` or `description`, and older ones have no `name`, so always allow for that. Without a name, `automaticName()` is shown.
+  milestone 4 have no `season` or `description`, and older ones have no `name` or `worn`, so always allow for that. Without a name, `automaticName()` is shown.
 - `tagging.js`: the "Tag it for me" button. It must never get in the way of adding by hand. It is
   switched off by `TAGGING_ON = false` at the top of the file. When on, the button shows only on
   localhost, until the helper is deployed (`HELPER_URL`). Season and description work without it.
@@ -93,6 +93,10 @@ next one.** Skip anything already done. Keep all clothes and looks. Put new data
   Looks are numbered from the oldest.
 - Closet: `arrange()` in `app.js` puts each arch in the shorter column, in units of 1% of the wall's width. Pictures are added by
   an IntersectionObserver when an arch comes near and removed when it is far away, to keep phones quick.
+- `messages.js`: `worn` is a sorted list of days ("2026-12-25", the phone's own time). "Wore this" is in Mix & match (all three pieces),
+  a saved look and a piece's form; tapping it again takes today off. A piece writes after 21 days unworn (counted from the day it was
+  added if never worn), then rests for 7. Today's message is in localStorage, not in backups. The MISS ME? sign belongs to the piece that
+  wrote last, until it is worn. To try it: http://localhost:8000/?message shows a message straight away (only works on a computer).
 - A look is `{ id, top, bottom, shoes, name, categories, addedAt }`: top/bottom/shoes are item ids, `categories` are category ids,
   and `id` is the three item ids joined, so the same outfit can't be saved twice. Changing its pieces therefore changes its id:
   `saveLook(look, old)` swaps them in one step and keeps its keys. `name` can be empty (shown as Look 01). Deleting an item deletes its looks.
