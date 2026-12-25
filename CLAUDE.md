@@ -14,24 +14,41 @@ no build step) that will be added to the owner's phone home screen. Photos are s
 
 ## Rules
 
-- Style: grown-up, glossy early 2000s fashion, like a celebrity magazine or a lingerie shop's website from 2004.
-  Flirty, sleek and expensive-looking. **Never childish**: no cartoon art, rainbow borders, thick outlines or big hearts.
-  - Colours, as variables at the top of `style.css`: raspberry `#C21870`, bubblegum `#FF8AC6`, blush `#FBE0ED`,
-    lilac `#E5D5F6`, plum `#541436`, silver `#DAD8E3`. White text on raspberry, plum text on bubblegum. Use nothing else,
-    apart from white and shades of these for shine and metal, and `--pink` at the top of the background gradient.
-  - Buttons: slim glossy pills, 1px border, soft shine (`--shine`), almost no shadow. Secondary ones are silver (`--metal`).
-  - Cards: blush, 1px bubblegum outline, `--radius` corners, two per row on a phone. Cut-outs fill about 85% of a square
-    picture area. Small label with the colour dot.
-  - Details: a few tiny rhinestones scattered unevenly, thin metallic dividers (`--divider`), fine-line icons (`.icon`).
-  - The logo is Bagel Fat One (`fonts/`, open licence) in raspberry with a small silver butterfly. Everything else uses
-    the phone's own plain font.
-  - Uncluttered: decorate edges and background, never on top of clothes photos.
-  - Text must be easy to read (contrast 4.5:1 or better). Respect the reduced motion setting.
-  - Decorations are original art in `art/`. No brand names, logos or characters. Fonts are stored in the project.
-  - The top bar colour (`theme-color` in `index.html`, and `manifest.webmanifest`) matches `--pink` in `style.css`.
-  - The Closet page and everything shared (header, tabs, buttons, cards, dialogs) have this look. **Still in the older look:**
-    the Mix & match frame, heart arrows and heart burst, the Saved looks layout, and the home screen icon.
-  - Backup, Restore and Cut-out stickers are in the Settings dialog, opened by the icon in the header.
+- Style: a glossy chocolate flip phone with rose-bronze trim, an aqua screen, teal and pale pink buttons, and glowing pink
+  dot-matrix headings. **No hot pink or purple.** All drawn in code: original art, no brand names, logos or characters.
+  - Colours are variables at the top of `style.css`; use nothing else. White text on teal, chocolate text on pale pink and aqua.
+  - Two fonts, stored in `fonts/` (open licence): Anton (`--masthead`) for the name and numbers, Jost (`--sans`) for the rest.
+    Dot-matrix text is drawn by `drawDots()` in `mix.js`.
+  - Phone first. On a laptop, keep the phone shape centred (`--phone` wide). Fast, and works offline.
+  - Text must be easy to read (contrast 4.5:1 or better). Respect the reduced motion setting. Never decorate on top of clothes.
+  - `theme-color` in `index.html` and `showPage()` matches the top of each page; `manifest.webmanifest` uses chocolate.
+  - Closet and the dialogs have no mockup: they only borrow the palette. Settings (backup, restore, cut-outs) opens from
+    the icon in the header; Mix & match has no header.
+
+## Redesign plan (branch `y2k-redesign`)
+
+Four mockups are the final design: D (Mix & match), F (closed phone), G (new message), H (speed dial).
+**Build one stage at a time, then explain how to test it and stop. When the owner says "next": commit, push and start the
+next stage.** Skip anything already done. Keep all clothes and looks. Put new data in backups, keep old backups working, and test that.
+
+1. **D, Mix & match** (built): the outfit fills an arched window with a terracotta wall, pieces overlapping, arrows on the teal
+   shutters, then Shuffle, Undo, Save and locks. Display: WHAT TO WEAR? and LOOK 01.
+2. **Tidy cut-outs**: an Adjust button with crop, an eraser, a restore brush, undo and zoom. Never change the original photo.
+3. **H, Saved looks as speed dial**: unlimited looks, each in one or more categories: Office, Casual, Going out, plus their own.
+   Layout: the chosen look on an aqua screen with See all (top left) and Edit (top right); below the hinge, category tabs
+   with +; then keys 1 to 9 per category (number in Anton, name like Dinner, small outfit; the chosen key is teal; empty
+   keys are dashed outlines saying Add look). Display: GOING OUT and 1 DINNER. Add an All looks view. Edit opens the look
+   in Mix & match. Deleting a category never deletes looks.
+4. **G, messages**: a "Wore this" button that saves the date. At most one message a day, inside the app, from a piece not worn
+   in 3 weeks. Layout: the piece large on the aqua screen, a dark dot-matrix panel over the lower part (FROM: YOUR HEELS in
+   aqua; MISS ME? YOU HAVEN'T WORN ME IN 3 WEEKS. I'D LOOK SO GOOD WITH YOUR JEANS. XOXO in pink), then "Style them now"
+   (teal; opens Mix & match with that piece locked) and "Not today" (pale pink). Display: 1 NEW MESSAGE and the time.
+5. **F, the closed phone**: a chocolate lid with a teal camera lens; an outer display with the time, day and date, a saved look
+   on aqua, and an envelope with 1 NEW MESSAGE; EMMA'S CLOSET below it, a teal "Flip open" button, the hinge, and a peek of
+   the pink keypad. Flips open with a smooth animation, once a day, and can be skipped or turned off.
+
+## Other rules
+
 - **Never put API keys in the code.** This includes files the browser downloads and anything committed to git.
 - Phone first; it should still work on a computer.
 
@@ -58,10 +75,16 @@ no build step) that will be added to the owner's phone home screen. Photos are s
 - The scripts share one global scope, so two functions with the same name silently replace each other. Check first.
 - `sw.js`: offline use. Each online open fetches the newest files first, falling back to the saved
   copy when offline or slow. **Add every new app file to `FILES` in `sw.js`.**
+  (This also applies to uncommitted versions the owner has already opened on localhost. Since stage 1 a missing file in
+  `art/`, `fonts/` or `icons/` no longer blocks an update, but copies saved before that still fail.)
   Never delete a file that was in `FILES` in the version people already have: their copy then fails to update and
   shows the old app once more. Take it out of `FILES` first and delete it in a later release
-  (`art/sparkles.svg` is waiting for this).
+  (waiting for this: everything in `art/` except `glint.svg`, plus `fonts/bagel-fat-one-latin.woff2` and `fonts/OFL.txt`).
 - `manifest.webmanifest` and `icons/`: the name and icon on the home screen.
+- Mix & match: `document.body.dataset.page` picks each page's look in `style.css`. `fit()` in `mix.js` measures where a cut-out
+  really starts and ends, so the pieces overlap like a real outfit. Locked pieces ignore shuffle, undo, swipes and arrows.
+  Locks and undo steps aren't saved. `pieceName()` finds a word like jeans or heels in the description for labels.
+  Looks are numbered from the oldest.
 - A look is `{ id, top, bottom, shoes, addedAt }`, where top/bottom/shoes are item ids and `id` is
   those three joined, so the same outfit can't be saved twice. Deleting an item deletes its looks.
 - A backup is one JSON file: `{ app: "outfit-app", version: 2, exportedAt, items, looks }`.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffd6ea">
+  <meta name="theme-color" content="#4a2a1e">
   <title>Emma's closet</title>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
-<body ontouchstart=""> <!-- lets iPhones show the button squish -->
+<body ontouchstart="" data-page="mix"> <!-- lets iPhones show the button squish -->
   <header>
     <h1 id="page-title">Emma's closet</h1>
     <button type="button" id="open-settings" class="button primary round" aria-label="Settings">
@@ -22,7 +22,7 @@
   </header>
 
   <main>
-    <section id="page-closet">
+    <section id="page-closet" hidden>
       <div id="filters" class="chips" role="group" aria-label="Show">
         <button type="button" data-filter="all" aria-pressed="true">All</button>
         <button type="button" data-filter="top" aria-pressed="false">Tops</button>
@@ -34,24 +34,46 @@
       <button type="button" id="add" class="button primary">Add a piece</button>
     </section>
 
-    <section id="page-mix" hidden>
-      <div id="rows"></div>
-      <button type="button" id="heart" class="button quiet" aria-pressed="false">
-        <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.6 3.5 9.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.5 2.4c0 6.2-8.5 11.1-8.5 11.1Z"/></svg>
-        <span id="heart-text">Save look</span>
-      </button>
+    <!-- A flip phone: the page itself is the phone, with the outfit in an arched window on its screen -->
+    <section id="page-mix" aria-label="Mix &amp; match">
+      <p class="nameplate">Emma's closet</p>
+      <div class="display"><svg id="display-left" role="img"></svg><svg id="display-right" role="img"></svg></div>
+      <div class="bezel">
+        <div class="screen">
+          <i class="shutter left"></i><i class="shutter right"></i>
+          <div class="window"><div id="glints" aria-hidden="true"></div></div>
+          <i class="sill"></i>
+          <div id="rows"></div>
+          <div id="mix-empty" hidden>
+            <p>Add a top, a bottom and some shoes, and they'll show up here.</p>
+            <a class="button primary" href="#closet">Go to your closet</a>
+          </div>
+        </div>
+      </div>
+      <i class="hinge"></i>
+      <div class="controls">
+        <button type="button" id="undo" class="key" disabled>Undo</button>
+        <button type="button" id="shuffle" class="key">Shuffle</button>
+        <button type="button" id="save-look" class="key" aria-pressed="false">Save</button>
+        <div class="locks" role="group" aria-label="Lock a piece">
+          <button type="button" class="key lock" data-lock="top" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM12 14.500v2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Top</span></button>
+          <button type="button" class="key lock" data-lock="bottom" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM12 14.500v2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Bottom</span></button>
+          <button type="button" class="key lock" data-lock="shoes" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM12 14.500v2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Shoes</span></button>
+        </div>
+      </div>
+      <p id="mix-status" class="sr-only" role="status"></p>
     </section>
 
     <section id="page-looks" hidden>
-      <p id="looks-empty" class="empty">No saved looks yet. Find an outfit you love in Mix &amp; match and tap the heart.</p>
+      <p id="looks-empty" class="empty">No saved looks yet. Find an outfit you love in Mix &amp; match and tap Save.</p>
       <ul id="looks-grid" class="grid"></ul>
     </section>
   </main>
 
   <nav aria-label="Pages">
-    <a href="#closet"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500V9c0-1.200 2.200-1.500 2.200-3.500a2.200 2.200 0 0 0-4.400 0M12 10.500 3.200 16.200c-.9.600-.5 1.800.6 1.800h16.400c1.100 0 1.500-1.200.6-1.800Z"/></svg>Closet</a>
-    <a href="#mix"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v3.500L7.500 10l2 2.500L5.500 21h13l-4-8.500 2-2.500L15 6.500V3M9 6.500c1 1.700 5 1.700 6 0M9.500 12.500h5"/></svg>Mix &amp; match</a>
-    <a href="#looks"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.500S4 14.800 4 9.200C4 5 9.800 4 12 8c2.200-4 8-3 8 1.200 0 5.600-8 10.300-8 10.300Z"/></svg>Saved looks</a>
+    <a href="#mix">Mix &amp; match</a>
+    <a href="#closet">Closet</a>
+    <a href="#looks">Saved looks</a>
   </nav>
   <p id="toast" role="status"></p>
 

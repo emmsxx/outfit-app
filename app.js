@@ -26,19 +26,22 @@ let photoRequest = 0;
 /* ---------- Pages ---------- */
 
 const PAGES = { closet: "Emma's closet", mix: "Mix & match", looks: "Saved looks" };
-let page = "closet";
+let page = "mix"; // the page that opens first
 
 // The page is in the address (#mix), so the phone's back button works.
 function showPage() {
   const asked = location.hash.slice(1);
-  page = Object.hasOwn(PAGES, asked) ? asked : "closet";
+  page = Object.hasOwn(PAGES, asked) ? asked : "mix";
   for (const name of Object.keys(PAGES)) $(`page-${name}`).hidden = name !== page;
   for (const link of document.querySelectorAll("nav a")) {
     if (link.hash === `#${page}`) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
+  document.body.dataset.page = page;
   $("page-title").textContent = document.title = PAGES[page];
+  document.querySelector("meta[name=theme-color]").content = page === "mix" ? "#4a2a1e" : "#e2f3ef";
   scrollTo(0, 0);
+  document.body.scrollTop = 0; // on a laptop the phone shape scrolls, not the window
 }
 addEventListener("hashchange", showPage);
 

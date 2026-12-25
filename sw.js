@@ -17,11 +17,9 @@ const FILES = [
   "cutout.js",
   "cutout-worker.js",
   "manifest.webmanifest",
-  "fonts/bagel-fat-one-latin.woff2",
-  "art/rhinestone.svg",
-  "art/butterfly.svg",
-  "art/heart.svg",
-  "art/heart-arrow.svg",
+  "fonts/anton-latin.woff2",
+  "fonts/jost-latin.woff2",
+  "art/glint.svg",
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/icon-maskable-512.png",
@@ -35,6 +33,8 @@ async function update(signal) {
   const responses = await Promise.all(FILES.map(async (url) => {
     // "no-cache" asks the server for changes instead of trusting the browser's saved copy.
     const response = await fetch(url, { cache: "no-cache", signal });
+    // A picture or font that a newer version no longer has must not block the whole update.
+    if (response.status === 404 && /\/(art|fonts|icons)\//.test(url)) return null;
     if (!response.ok) throw new Error(`${url}: ${response.status}`);
     // GitHub Pages marks files as fresh for 10 minutes. Without replacing that, the browser may
     // keep running a copy from memory after an update has been stored here.
@@ -42,7 +42,7 @@ async function update(signal) {
     return [url, new Response(await response.arrayBuffer(), { headers })];
   }));
   const cache = await caches.open(CACHE);
-  await Promise.all(responses.map(([url, response]) => cache.put(url, response)));
+  await Promise.all(responses.filter(Boolean).map(([url, response]) => cache.put(url, response)));
 }
 
 async function openApp(request) {

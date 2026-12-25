@@ -1,59 +1,70 @@
-/* Bagel Fat One, SIL Open Font License (fonts/OFL.txt) */
-@font-face {
-  font-family: "Bagel Fat One";
-  src: url("fonts/bagel-fat-one-latin.woff2") format("woff2");
-  font-display: swap;
-}
+/* Both fonts are SIL Open Font License (see fonts/) */
+@font-face { font-family: "Anton"; src: url("fonts/anton-latin.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Jost"; font-weight: 400 600; src: url("fonts/jost-latin.woff2") format("woff2"); font-display: swap; }
 
 :root {
   /* The palette. Every page uses these names; don't add colours elsewhere. */
-  --raspberry: #c21870;   /* main buttons, headings, chosen filters: white text */
-  --bubblegum: #ff8ac6;   /* fine outlines and highlights: plum text */
-  --blush: #fbe0ed;       /* cards and dialogs */
-  --lilac: #e5d5f6;       /* bottom of the background */
-  --plum: #541436;        /* all other text, and the tab bar */
-  --silver: #dad8e3;      /* icons, dividers, secondary buttons */
-  --steel: #b29daf;       /* silver in shadow (silver mixed with plum), for thin metal edges */
-  --pink: #ffd6ea;        /* top of the background; same as theme-color and the manifest */
+  --choc-dark: #26120c;   /* tab bar, and text on light colours */
+  --choc: #4a2a1e;        /* the phone; same as the manifest */
+  --choc-light: #8c5c48;  /* where light catches the phone */
+  --bronze: #dba998;      /* rose-bronze trim */
+  --bronze-light: #f6d8cb;
+  --bronze-dark: #8a5443;
+  --wall: #cd9a88;        /* terracotta behind the window */
+  --aqua: #b7dfd8;        /* screens */
+  --aqua-light: #e2f3ef;  /* top of the Closet page; same as theme-color */
+  --aqua-deep: #64aca5;
+  --teal: #1a504f;        /* main buttons: white text */
+  --teal-light: #2f7a78;
+  --pink: #f9d2d8;        /* pale pink buttons and cards: chocolate text */
+  --pink-light: #fff3f4;
+  --pink-dark: #efb6c0;
+  --dots: #ffabc0;        /* glowing dot-matrix text on --choc-dark */
 
-  /* A soft shine laid over a colour. It stays faint behind the words so they are easy to read. */
-  --shine: linear-gradient(rgb(255 255 255 / 34%), rgb(255 255 255 / 9%) 32%, rgb(255 255 255 / 7%) 49%, transparent 51%);
-  --metal: linear-gradient(#fff, var(--silver) 50%, #cfcad8 51%, #eceaf1);
-  --divider: linear-gradient(90deg, transparent, var(--steel) 12%, #fff 34%, var(--silver) 50%, var(--steel) 72%, transparent);
-  --radius: 8px;
+  --teal-gloss: linear-gradient(var(--teal-light), var(--teal));
+  --pink-gloss: linear-gradient(var(--pink-light), var(--pink) 49%, var(--pink-dark) 51%, var(--pink));
+  --bronze-metal: linear-gradient(var(--bronze-dark), var(--bronze) 22%, var(--bronze-light) 42%, var(--bronze) 58%, var(--bronze-dark));
+  --divider: linear-gradient(90deg, transparent, var(--bronze) 15% 85%, transparent);
+
+  --masthead: "Anton", Impact, sans-serif;
+  --sans: "Jost", system-ui, sans-serif;
+  --radius: 12px;
   --edge: 16px;           /* space at the sides of the page */
-  --head: 80px;           /* header and the gap below it */
-  --tabs: calc(62px + env(safe-area-inset-bottom));
+  --phone: 100vw;         /* how wide the phone is; see the laptop rules */
+  --gap: 0px;             /* space above and below it on a laptop */
+  --tabs: calc(66px + env(safe-area-inset-bottom));
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 
-html { background: var(--pink); }
+html { background: var(--aqua-light); }
 body {
   position: relative;
   margin: 0 auto;
-  max-width: 760px;
   padding: calc(16px + env(safe-area-inset-top)) var(--edge) calc(var(--tabs) + 16px);
-  color: var(--plum);
-  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--choc-dark);
+  font: 16px/1.5 var(--sans);
 }
-/* Its own layer, because iPhones don't support fixed background images.
-   The rhinestones are placed one by one: position / size. */
-body::before {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  background:
-    url("art/rhinestone.svg") 79% 13px / 11px,
-    url("art/rhinestone.svg") 73% 41px / 7px,
-    url("art/rhinestone.svg") 99.2% 31% / 9px,
-    url("art/rhinestone.svg") 0.8% 52% / 7px,
-    url("art/rhinestone.svg") 1.2% 57% / 11px,
-    url("art/rhinestone.svg") 98.6% 84% / 7px,
-    linear-gradient(var(--pink), var(--lilac));
-  background-repeat: no-repeat;
+/* Its own layer, because iPhones don't support fixed background images */
+body::before { content: ""; position: fixed; z-index: -1; inset: 0; background: linear-gradient(var(--aqua-light), var(--aqua)); }
+
+/* On a laptop the app keeps the shape of a phone, in the middle of the window */
+@media (min-width: 600px) {
+  :root { --gap: 12px; --phone: clamp(340px, (100dvh - 24px) * 0.48, 440px); }
+  html { height: 100%; overflow: hidden; background: linear-gradient(var(--pink-light), var(--pink)); }
+  body {
+    position: fixed;
+    inset: var(--gap) 0;
+    width: var(--phone);
+    overflow: hidden auto;
+    scrollbar-width: none;
+    border-radius: 38px;
+    background: linear-gradient(var(--aqua-light), var(--aqua));
+    box-shadow: 0 0 0 1px var(--bronze-dark), 0 14px 40px rgb(38 18 12 / 35%);
+  }
+  body::before { display: none; }
+  nav { border-radius: 0 0 38px 38px; }
 }
 
 header {
@@ -65,28 +76,11 @@ header {
   padding-bottom: 8px;
   background: var(--divider) bottom / 100% 1px no-repeat;
 }
-/* The bubbly font is only for the logo */
-h1 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  color: var(--raspberry);
-  font: 400 clamp(1.25rem, 7vw, 1.75rem)/1.2 "Bagel Fat One", system-ui, sans-serif;
-  white-space: nowrap;
-  text-shadow: 0 1px 0 #fff;
-}
-h1::after {
-  content: "";
-  width: 27px;
-  height: 20px;
-  background: url("art/butterfly.svg") center / contain no-repeat;
-  transform: translateY(-5px) rotate(14deg);
-}
-h2 { margin: 0 0 14px; color: var(--raspberry); font-size: 1.25rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+h1 { margin: 0; font: 400 1.375rem/1.2 var(--masthead); letter-spacing: 0.12em; text-transform: uppercase; }
+h2 { margin: 0 0 14px; color: var(--teal); font-size: 1.25rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
 hr { width: 100%; height: 1px; margin: 16px 0; border: 0; background: var(--divider); }
 .muted { font-size: 0.875rem; }
-.error { color: var(--raspberry); font-weight: 600; margin: 0; }
+.error { color: var(--teal); font-weight: 600; margin: 0; }
 .error:empty { display: none; }
 
 /* Fine-line icons, drawn in the colour of the text around them */
@@ -98,16 +92,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
   position: relative;
   min-height: 40px;
   padding: 6px 20px;
-  border: 1px solid var(--raspberry);
+  border: 1px solid var(--teal);
   border-radius: 999px;
   font-size: 0.9375rem;
   font-weight: 600;
   transition: filter 0.15s, scale 0.15s;
 }
-.button.primary { background: var(--shine), var(--raspberry); color: #fff; box-shadow: 0 1px 2px rgb(84 20 54 / 22%); }
-.button.quiet { background: var(--metal); border-color: var(--steel); }
-.button.danger { background: none; border-color: transparent; color: var(--raspberry); margin-right: auto; padding-left: 0; }
-.button.round { display: grid; place-items: center; flex: none; width: 38px; height: 38px; min-height: 0; padding: 0; color: var(--silver); }
+.button.primary { background: var(--teal-gloss); color: #fff; }
+.button.quiet { background: var(--pink-gloss); border-color: var(--bronze); }
+.button.danger { background: none; border-color: transparent; color: var(--teal); margin-right: auto; padding-left: 0; }
+.button.round { display: grid; place-items: center; flex: none; width: 38px; height: 38px; min-height: 0; padding: 0; color: #fff; }
 /* Slim buttons still get a finger-sized area to tap */
 .button::after, .chips button::after { content: ""; position: absolute; inset: -4px; }
 .button:disabled { opacity: 0.55; cursor: default; }
@@ -116,14 +110,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .button:not(:disabled):active, .chips button:active, .chips label:active span, .arrow:not(:disabled):active { scale: 0.97; }
 :focus-visible, input:focus-visible + span, #photo-picker:focus-within {
-  outline: 2px solid var(--plum);
+  outline: 2px solid var(--choc-dark);
   outline-offset: 2px;
 }
 
 #add {
   position: fixed;
   z-index: 1;
-  bottom: calc(var(--tabs) + 14px);
+  bottom: calc(var(--gap) + var(--tabs) + 14px);
   left: 50%;
   transform: translateX(-50%);
   min-height: 44px;
@@ -139,7 +133,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   min-height: 36px;
   padding: 0 15px;
   background: rgb(255 255 255 / 45%);
-  border: 1px solid var(--bubblegum);
+  border: 1px solid var(--bronze);
   border-radius: 999px;
   font-size: 0.9375rem;
   cursor: pointer;
@@ -147,8 +141,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .chips label span { min-height: 40px; }
 .chips [aria-pressed="true"], .chips input:checked + span {
-  background: var(--shine), var(--raspberry);
-  border-color: var(--raspberry);
+  background: var(--teal-gloss);
+  border-color: var(--teal);
   color: #fff;
   font-weight: 600;
 }
@@ -156,7 +150,7 @@ input[type="radio"], #photo-input { position: absolute; opacity: 0; width: 1px; 
 
 /* Closet */
 .empty { margin: 72px auto; max-width: 280px; text-align: center; }
-section > .empty { padding: 24px; background: var(--blush); border: 1px solid var(--bubblegum); border-radius: var(--radius); }
+section > .empty { padding: 24px; background: var(--pink-light); border: 1px solid var(--bronze); border-radius: var(--radius); }
 #page-closet { padding-bottom: 64px; }
 .grid {
   display: grid;
@@ -171,8 +165,8 @@ section > .empty { padding: 24px; background: var(--blush); border: 1px solid va
   width: 100%;
   padding: 0;
   overflow: hidden;
-  background: var(--blush);
-  border: 1px solid var(--bubblegum);
+  background: linear-gradient(var(--pink-light), var(--pink));
+  border: 1px solid var(--bronze);
   border-radius: var(--radius);
   text-align: left;
 }
@@ -188,156 +182,267 @@ section > .empty { padding: 24px; background: var(--blush); border: 1px solid va
   font-size: 0.8125rem;
   line-height: 1.3;
 }
-.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgb(84 20 54 / 45%); }
+.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgb(38 18 12 / 45%); }
 
 /* Page tabs */
 nav {
   position: fixed;
   z-index: 1;
-  inset: auto 0 0;
+  bottom: var(--gap);
+  left: calc(50% - var(--phone) / 2);
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
+  align-items: center;
+  width: var(--phone);
   height: var(--tabs);
-  padding: 0 12px env(safe-area-inset-bottom);
-  background: linear-gradient(rgb(255 255 255 / 16%), rgb(255 255 255 / 4%) 49%, transparent 51%), var(--plum);
-  border-top: 1px solid var(--steel);
+  padding: 0 14px env(safe-area-inset-bottom);
+  background: var(--choc-dark);
+  border-top: 1px solid var(--bronze-dark);
 }
-nav a {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 1px;
-  flex: 1;
-  max-width: 160px;
-  color: var(--silver);
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-}
-nav [aria-current] { color: var(--bubblegum); font-weight: 600; }
-nav a:focus-visible { outline-color: var(--bubblegum); outline-offset: -4px; }
+nav a { display: grid; place-items: center; min-height: 44px; padding: 0 6px; color: var(--pink-light); font-size: 1.0625rem; text-decoration: none; }
+nav [aria-current] { color: var(--aqua); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 7px; }
+nav a:focus-visible { outline-color: var(--aqua); outline-offset: -2px; }
 
-@media (min-width: 600px) {
-  .grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
-}
-/* Laptops: the tabs move up beside the logo, and the closet uses the full width */
-@media (min-width: 900px) {
-  :root { --tabs: 12px; --head: 94px; --edge: 32px; }
-  body { max-width: 1280px; }
-  body::before { background-position: 38% 26px, 41.5% 58px, 98.8% 31%, 1% 52%, 1.6% 57%, 98.2% 84%, 0 0; }
-  header { height: 60px; padding-bottom: 14px; margin-bottom: 18px; }
-  h1 { font-size: 2rem; }
-  h1::after { width: 32px; height: 24px; }
-  nav {
-    position: absolute;
-    inset: 16px calc(var(--edge) + 62px) auto auto;
-    gap: 30px;
-    height: 46px;
-    padding: 0;
-    background: none;
-    border: 0;
-  }
-  nav a { flex: none; display: flex; align-items: center; gap: 7px; color: var(--plum); font-size: 0.9375rem; letter-spacing: 0; border-block: 2px solid transparent; }
-  nav [aria-current] { color: var(--plum); border-bottom-color: var(--raspberry); }
-  nav a:focus-visible { outline-color: var(--plum); outline-offset: 2px; }
-  #page-closet { display: grid; grid-template-columns: 1fr auto; align-items: center; padding-bottom: 24px; }
-  #page-closet > .grid, #page-closet > .empty { grid-column: 1 / -1; }
-  #page-closet > #add { position: relative; grid-area: 1 / 2; bottom: auto; left: auto; transform: none; min-height: 40px; }
-  .grid { grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 20px; }
-  .card span { padding: 10px 12px; font-size: 0.875rem; }
-  #page-mix, #page-looks { max-width: 760px; margin: 0 auto; }
-}
-
-/* Mix & match, between the header and the tabs. Its frame, arrows and heart burst (and the Saved looks
-   layout) still have the older look; restyle them with the shared styles above. */
+/* Mix & match: the page is a flip phone, with the outfit in an arched window on its screen */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-page="mix"] { padding: 0 0 var(--tabs); }
+[data-page="mix"] header { display: none; }
 #page-mix {
+  --big: 80px;            /* the Shuffle button */
+  --small: 48px;          /* the other buttons */
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  height: calc(100dvh - var(--head) - 16px - env(safe-area-inset-top) - var(--tabs));
-  min-height: 440px;
+  height: calc(100vh - var(--tabs) - 2 * var(--gap));
+  height: calc(100dvh - var(--tabs) - 2 * var(--gap));
+  min-height: 460px;
+  padding: calc(7px + env(safe-area-inset-top)) 7px 0;
+  background: linear-gradient(97deg, var(--choc-dark), var(--choc) 7%, var(--choc-light) 19%, #6b4131 30%, var(--choc) 52%, #3c2016 74%, var(--choc-dark));
 }
-#rows {
+.nameplate { flex: none; margin: 0 0 5px; color: var(--pink); font: 400 1rem/1.35 var(--masthead); letter-spacing: 0.21em; text-indent: 0.21em; text-align: center; text-transform: uppercase; }
+.display {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 36px;
+  margin: 0 5px 3px;
+  padding: 0 14px 0 11px;
+  border: 1px solid var(--bronze-dark);
+  border-radius: 9px;
+  background: radial-gradient(circle, rgb(219 169 152 / 20%) 0.6px, transparent 0.9px) 0 0 / 3px 3px, #1c0b08;
+}
+.display svg { height: 15px; fill: var(--dots); filter: drop-shadow(0 0 3px rgb(255 120 155 / 70%)); }
+
+/* The screen, in a double bronze frame */
+.bezel { flex: 1; min-height: 0; padding: 3px; border: 1px solid var(--bronze-dark); border-radius: 25px; background: var(--choc-dark); }
+.screen {
+  --side: 50px;           /* the shutters */
+  --floor: 22px;          /* from the window sill to the bottom */
   position: relative;
-  z-index: 1; /* the heart burst passes behind the clothes */
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  padding: 6px;
-  background: linear-gradient(#ffb3d9, #d5bbf7) padding-box, linear-gradient(135deg, #fff, #b9b3cb 30%, #fff 50%, #b9b3cb 75%, #f3f1f8) border-box;
-  border: 5px solid transparent;
-  border-radius: 28px;
-  box-shadow: 0 0 0 1px var(--steel), 0 6px 16px rgb(224 33 138 / 20%);
+  height: 100%;
+  overflow: hidden;
+  border: 2px solid var(--bronze);
+  border-radius: 21px;
+  background:
+    radial-gradient(circle at 12% 14%, rgb(246 216 203 / 60%), transparent 34%),
+    radial-gradient(circle at 86% 5%, rgb(138 84 67 / 30%), transparent 26%),
+    radial-gradient(circle at 95% 19%, rgb(138 84 67 / 38%), transparent 20%),
+    radial-gradient(circle at 30% 3%, rgb(246 216 203 / 40%), transparent 20%),
+    var(--wall);
 }
-.row { position: relative; min-width: 0; background: var(--blush); border-radius: 18px; }
+.shutter {
+  position: absolute;
+  top: 23.5%;
+  bottom: calc(var(--floor) - 2px);
+  width: var(--side);
+  border: 4px solid #123c3c;
+  background: repeating-linear-gradient(var(--teal-light) 0 8px, #123c3c 8px 10px, var(--aqua-deep) 10px 11.500px, var(--teal-light) 11.500px 13px);
+}
+.shutter.left { left: 0; }
+.shutter.right { right: 0; }
+.window {
+  position: absolute;
+  inset: 8px var(--side) var(--floor);
+  overflow: hidden;
+  border-radius: 999px 999px 0 0;
+  background: linear-gradient(100deg, var(--bronze-light), var(--bronze) 30%, #b57f6c 68%, var(--bronze-dark));
+}
+/* The glass, inside the bronze frame */
+.window::before {
+  content: "";
+  position: absolute;
+  inset: 8px 8px 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(118deg, transparent 48%, rgb(255 255 255 / 38%) 48.200% 66%, transparent 66.200% 71%, rgb(255 255 255 / 26%) 71.200% 75%, transparent 75.200%),
+    radial-gradient(ellipse at 50% 42%, var(--aqua-light), var(--aqua) 55%, var(--aqua-deep) 105%);
+  box-shadow: inset 4px 5px 8px rgb(26 80 79 / 28%);
+}
+.sill {
+  position: absolute;
+  z-index: 0;
+  bottom: 7px;
+  left: calc(var(--side) - 16px);
+  right: calc(var(--side) - 16px);
+  height: 16px;
+  border-radius: 3px;
+  background: var(--bronze-metal);
+  box-shadow: 0 4px 6px rgb(38 18 12 / 35%);
+}
+
+/* The outfit. The three rows overlap, and each swipes on its own */
+#rows { position: absolute; z-index: 1; inset: 20px var(--side) calc(var(--floor) - 1px); }
+.track, .row .empty { position: absolute; left: 0; right: 0; }
+.top :is(.track, .empty) { z-index: 2; top: 0; height: calc(45% + 10px); } /* 10px for the shadow under the hem */
+.bottom :is(.track, .empty) { z-index: 1; top: 37%; height: 63%; }
+.shoes :is(.track, .empty) { z-index: 3; top: 79%; height: 21%; }
 .track {
   display: flex;
-  height: 100%;
-  margin: 0 50px; /* room for the arrows, so they never cover a photo */
-  /* The pieces on either side peek in. On phones keep this small: with narrower pieces, one long
-     swipe skips past two of them. */
-  padding: 0 clamp(16px, 14vw - 40px, 100px);
   overflow-x: auto;
+  overflow-y: hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
+.track.locked { overflow-x: hidden; }
 .track::-webkit-scrollbar { display: none; }
-.track:focus-visible { outline-offset: -3px; border-radius: 12px; }
+.track:focus-visible { outline: 0; }
+.row:has(.track:focus-visible) .arrow { border-color: #fff; box-shadow: 0 0 0 2px #fff; }
 .slide {
+  position: relative;
   flex: 0 0 100%;
   height: 100%;
-  padding: 6px;
+  overflow: hidden;
+  container-type: size;
   scroll-snap-align: center;
   scroll-snap-stop: always;
-  opacity: 0.3;
-  transition: opacity 0.2s;
 }
-.slide.current { opacity: 1; }
-.slide img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.row .empty { display: grid; place-content: center; height: 100%; max-width: none; margin: 0; }
-.empty a { color: var(--raspberry); font-weight: 600; }
-.arrow {
-  position: absolute;
-  top: calc(50% - 24px);
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 0;
-  background: url("art/heart-arrow.svg") center / contain no-repeat;
-  font-size: 0; /* the picture replaces the ‹ › symbols */
-  transition: scale 0.15s;
-}
-.arrow:disabled { opacity: 0.3; cursor: default; }
-.arrow.previous { left: 1px; transform: scaleX(-1); }
-.arrow.next { right: 1px; }
-
-.heart { width: 22px; height: 22px; fill: #fff; stroke: var(--raspberry); stroke-width: 2; }
-#heart { display: flex; align-items: center; gap: 8px; align-self: center; }
-#heart[aria-pressed="true"] { background: var(--shine), var(--bubblegum); border-color: var(--raspberry); }
-#heart[aria-pressed="true"] .heart, .remove-look .heart { fill: var(--raspberry); stroke: var(--raspberry); }
-
-/* A quick burst of hearts when a look is saved (mix.js) */
-.burst { position: absolute; z-index: -1; top: 50%; left: 50%; pointer-events: none; }
-.burst i {
-  position: absolute;
+.slide img { position: absolute; left: 14%; width: 72%; height: 100%; object-fit: contain; object-position: top; }
+.top .slide img { object-position: bottom; }
+.shoes .slide img { left: 54%; width: 44%; object-position: bottom right; }
+/* Measured cut-outs: scaled so the piece itself, not its empty border, fills the space (see fit() in mix.js) */
+.slide img.fitted {
+  --size: min(76cqw / var(--w), (100cqh - 4px) / var(--h));
+  left: calc(50cqw - (var(--x) + var(--w) / 2) * var(--size));
+  top: calc(2px - var(--y) * var(--size));
   width: var(--size);
   height: var(--size);
-  margin: calc(var(--size) / -2);
-  background: url("art/heart.svg") center / contain no-repeat;
-  animation: burst 0.8s ease-out both;
+  max-width: none;
 }
-@keyframes burst {
-  from { transform: scale(0.3); opacity: 1; }
-  60% { opacity: 1; }
-  to { transform: translate(var(--x), var(--y)) rotate(var(--turn)); opacity: 0; }
+.top .slide img.fitted { --size: min(94cqw / var(--w), (100cqh - 12px) / var(--h)); top: calc(100cqh - 10px - (var(--y) + var(--h)) * var(--size)); }
+.shoes .slide img.fitted {
+  --size: min(46cqw / var(--w), (100cqh - 3px) / var(--h));
+  left: calc(98cqw - (var(--x) + var(--w)) * var(--size));
+  top: calc(100cqh - 1px - (var(--y) + var(--h)) * var(--size));
 }
+.row .empty { display: grid; place-content: center; max-width: none; margin: 0; line-height: 1.35; }
+.empty a { color: var(--teal); font-weight: 600; }
+.arrow {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  padding: 0;
+  border: 1px solid var(--bronze);
+  border-radius: 50%;
+  background: linear-gradient(#734736, var(--choc-dark));
+  color: var(--pink);
+  box-shadow: 0 2px 4px rgb(38 18 12 / 40%);
+  transition: scale 0.15s;
+}
+.arrow .icon { stroke-width: 2.4; }
+.arrow:disabled { color: rgb(249 210 216 / 35%); cursor: default; }
+.arrow.previous { left: calc(var(--side) / -2 - 22px); }
+.arrow.next { right: calc(var(--side) / -2 - 22px); }
+.top .arrow { top: 33%; }
+.bottom .arrow { top: 59%; }
+.shoes .arrow { top: 85%; }
+#mix-empty { position: absolute; z-index: 1; inset: 30% calc(var(--side) + 20px) auto; display: grid; justify-items: center; gap: 16px; text-align: center; }
+#mix-empty p { margin: 0; }
+#mix-empty a { display: grid; place-items: center; text-decoration: none; }
+
+#glints { position: absolute; inset: 0; }
+#glints i { position: absolute; margin: -8px; background: url("art/glint.svg") center / contain no-repeat; filter: drop-shadow(0 0 3px #fff); animation: glint 0.6s ease-in-out both; }
+@keyframes glint {
+  from, to { transform: scale(0) rotate(-20deg); }
+  45% { transform: scale(1) rotate(10deg); }
+}
+
+/* Three polished segments */
+.hinge {
+  flex: none;
+  height: 17px;
+  margin: 4px 19px 0;
+  border-radius: 9px;
+  background: linear-gradient(90deg, transparent 13.500%, var(--choc-dark) 13.500% 14.500%, transparent 14.500% 85.500%, var(--choc-dark) 85.500% 86.500%, transparent 86.500%), var(--bronze-metal);
+}
+
+.controls { flex: none; display: grid; grid-template-columns: 1fr 112px 1fr; align-items: center; gap: 9px; padding: 6px 9px 15px; }
+.key {
+  position: relative;
+  min-width: 0;
+  height: var(--small);
+  padding: 0 6px;
+  border: 1px solid var(--pink-light);
+  background: var(--pink-gloss);
+  color: var(--choc-dark);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  transition: scale 0.15s, filter 0.15s;
+}
+#undo { border-radius: 24px 9px 9px 24px; }
+#save-look { border-radius: 9px 24px 24px 9px; }
+#shuffle {
+  height: var(--big);
+  border: 2px solid var(--bronze-light);
+  border-radius: 40px;
+  background: radial-gradient(ellipse at 50% 0, rgb(255 255 255 / 34%), transparent 48%), var(--teal-gloss);
+  box-shadow: 0 0 0 2px var(--choc-dark), 0 3px 6px rgb(0 0 0 / 40%);
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.locks { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--bronze-dark); border-radius: 16px; background: var(--bronze-dark); }
+.lock { display: flex; align-items: center; justify-content: center; gap: 7px; border: 0; }
+.lock span { overflow: hidden; text-overflow: ellipsis; }
+.lock .icon { flex: none; width: 20px; height: 20px; margin-bottom: 2px; stroke-width: 2; stroke-linejoin: miter; }
+.lock:not([aria-pressed="true"]) .shackle { transform: translateX(5px) translateY(-1px) rotate(12deg); transform-origin: 16px 11px; }
+.key[aria-pressed="true"] { background: var(--teal-gloss); color: #fff; font-weight: 600; }
+.key:disabled { color: rgb(38 18 12 / 50%); cursor: default; }
+#shuffle:disabled { color: rgb(255 255 255 / 60%); }
+.key:not(:disabled):active { scale: 0.97; }
+.lock:not(:disabled):active { scale: none; filter: brightness(0.93); }
+@media (hover: hover) { .key:not(:disabled):hover { filter: brightness(1.04); } }
+.key:focus-visible { outline-color: #fff; outline-offset: -5px; }
+.key:not([aria-pressed="true"], #shuffle):focus-visible { outline-color: var(--teal); }
+
+/* Shorter phones, or a phone browser showing its own bars */
+@media (max-height: 760px) {
+  :root { --tabs: calc(54px + env(safe-area-inset-bottom)); }
+  #page-mix { --big: 62px; --small: 44px; }
+  .nameplate { font-size: 0.875rem; margin-bottom: 3px; }
+  .display { height: 30px; }
+  .hinge { height: 13px; }
+  .controls { gap: 7px 9px; padding-bottom: 9px; }
+}
+@media (max-width: 359px) {
+  .screen { --side: 46px; }
+  .display { padding: 0 8px; }
+  .display svg { height: 13px; }
+  .key { font-size: 0.9375rem; }
+  .controls { grid-template-columns: 1fr 100px 1fr; }
+  nav a { font-size: 0.9375rem; }
+}
+
+.heart { width: 22px; height: 22px; fill: #fff; stroke: var(--teal); stroke-width: 2; }
+.remove-look .heart { fill: var(--teal); }
 
 /* Saved looks */
 .look { position: relative; }
-.look .card { background: var(--blush); display: grid; gap: 6px; padding: 12px 12px 44px; }
+.look .card { background: var(--pink-light); display: grid; gap: 6px; padding: 12px 12px 44px; }
 .look .card img, .look .card img.sticker { height: 104px; aspect-ratio: auto; object-fit: contain; background: none; }
 .remove-look {
   position: absolute;
@@ -358,12 +463,12 @@ dialog {
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   padding: 22px;
-  border: 1px solid var(--bubblegum);
+  border: 1px solid var(--bronze);
   border-radius: 14px;
-  background: var(--blush);
-  color: var(--plum);
+  background: var(--pink-light);
+  color: var(--choc-dark);
 }
-dialog::backdrop { background: rgb(84 20 54 / 50%); }
+dialog::backdrop { background: rgb(38 18 12 / 50%); }
 form { display: grid; gap: 18px; }
 form h2 { margin: 0; }
 fieldset { position: relative; min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -381,7 +486,7 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
   padding: 10px;
   gap: 8px;
   background: rgb(255 255 255 / 45%);
-  border: 1px dashed var(--raspberry);
+  border: 1px dashed var(--teal);
   border-radius: var(--radius);
   font-weight: 600;
   cursor: pointer;
@@ -390,8 +495,8 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
 
 #colours { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; }
 #colours label { display: grid; place-items: center; height: 44px; cursor: pointer; }
-#colours span { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgb(84 20 54 / 35%); }
-#colours input:checked + span { box-shadow: 0 0 0 3px var(--blush), 0 0 0 5px var(--raspberry); }
+#colours span { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgb(38 18 12 / 35%); }
+#colours input:checked + span { box-shadow: 0 0 0 3px var(--pink-light), 0 0 0 5px var(--teal); }
 
 #cutout-tools { display: grid; justify-items: center; gap: 10px; }
 #crop-area { position: relative; width: fit-content; margin: 0 auto; overflow: hidden; border-radius: 12px; touch-action: none; }
@@ -399,15 +504,15 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
 #crop-box {
   position: absolute;
   border: 2px solid #fff;
-  box-shadow: 0 0 0 2px var(--raspberry), 0 0 0 2000px rgb(60 10 45 / 55%);
+  box-shadow: 0 0 0 2px var(--teal), 0 0 0 2000px rgb(60 10 45 / 55%);
   cursor: move;
 }
-#crop-box i { position: absolute; width: 44px; height: 44px; border: 0 solid var(--raspberry); }
+#crop-box i { position: absolute; width: 44px; height: 44px; border: 0 solid var(--teal); }
 #crop-box [data-edges="nw"] { top: 0; left: 0; border-width: 6px 0 0 6px; cursor: nwse-resize; }
 #crop-box [data-edges="ne"] { top: 0; right: 0; border-width: 6px 6px 0 0; cursor: nesw-resize; }
 #crop-box [data-edges="sw"] { bottom: 0; left: 0; border-width: 0 0 6px 6px; cursor: nesw-resize; }
 #crop-box [data-edges="se"] { bottom: 0; right: 0; border-width: 0 6px 6px 0; cursor: nwse-resize; }
-progress { width: 100%; height: 14px; accent-color: var(--raspberry); }
+progress { width: 100%; height: 14px; accent-color: var(--teal); }
 
 #tagging { display: grid; justify-items: center; gap: 8px; text-align: center; }
 #tagging p { margin: 0; }
@@ -417,10 +522,10 @@ progress { width: 100%; height: 14px; accent-color: var(--raspberry); }
   width: 100%;
   min-height: 44px;
   padding: 8px 14px;
-  border: 1px solid var(--bubblegum);
+  border: 1px solid var(--bronze);
   border-radius: var(--radius);
   background: rgb(255 255 255 / 60%);
-  color: var(--plum);
+  color: var(--choc-dark);
   font: inherit;
   font-weight: 400;
 }
@@ -436,9 +541,9 @@ progress { width: 100%; height: 14px; accent-color: var(--raspberry); }
   max-width: calc(100vw - 40px);
   margin: 0;
   padding: 9px 18px;
-  border: 1px solid var(--silver);
+  border: 1px solid var(--pink);
   border-radius: 999px;
-  background: var(--raspberry);
+  background: var(--teal);
   color: #fff;
   font-weight: 600;
   opacity: 0;
