@@ -2,7 +2,7 @@
 export const ALLOWED = {
   type: ["top", "bottom", "shoes"],
   colour: [
-    "white", "cream", "beige", "brown", "grey", "black", "red", "pink", "orange",
+    "white", "cream", "beige", "brown", "grey", "black", "red", "burgundy", "pink", "orange",
     "yellow", "green", "blue", "navy", "purple", "multicolour",
   ],
   style: ["casual", "dressy"],

@@ -21,9 +21,8 @@ no build step) that will be added to the owner's phone home screen. Photos are s
     Dot-matrix text is drawn by `drawDots()` in `mix.js`.
   - Phone first. On a laptop, keep the phone shape centred (`--phone` wide). Fast, and works offline.
   - Text must be easy to read (contrast 4.5:1 or better). Respect the reduced motion setting. Never decorate on top of clothes.
-  - `theme-color` in `index.html` and `showPage()` matches the top of each page; `manifest.webmanifest` uses chocolate.
-  - Pages that look like the phone share `.phone-page`, `.display`, `.bezel`, `.hinge` and `.controls`. Saved looks still has
-    the plain header until number 2. The dialogs have no mockup: they only borrow the palette.
+  - `theme-color` in `index.html` and the colours in `manifest.webmanifest` are chocolate, like the top of every page.
+  - Pages that look like the phone share `.phone-page`, `.display`, `.bezel`, `.hinge` and `.controls`. The dialogs have no mockup: they only borrow the palette.
 
 ## Redesign plan (branch `y2k-redesign`)
 
@@ -34,10 +33,10 @@ next one.** Skip anything already done. Keep all clothes and looks. Put new data
 - **D, Mix & match** (done): the outfit fills an arched window in a terracotta wall, pieces overlapping, arrows on the teal
   shutters, then Shuffle, Undo, Save and locks. Display: WHAT TO WEAR? and LOOK 01.
 
-1. **I, Closet** (built): a plaster wall with each piece in its own lit arch on a bronze shelf, two columns, different heights, no
+1. **I, Closet** (done): a plaster wall with each piece in its own lit arch on a bronze shelf, two columns, different heights, no
    cards. Display: MY CLOSET and the number of pieces. Only the wall scrolls. Below the hinge: type tabs, then Search, Add
    piece and Settings (backup, restore and cut-out options). Pictures load while scrolling.
-2. **H, Speed dial**: the first thing in Saved looks. Unlimited looks, each in one or more categories: Office, Casual, Going
+2. **H, Speed dial** (built, with J): the first thing in Saved looks. Unlimited looks, each in one or more categories: Office, Casual, Going
    out, plus their own. Layout: the chosen look on an aqua screen with See all (top left) and Edit (top right); below the
    hinge, category tabs with +; then keys 1 to 9 per category (number in Anton, name like Dinner, small outfit; the chosen
    key is teal; empty keys are dashed outlines saying Add look). Display: GOING OUT and 1 DINNER. Edit opens the look in
@@ -63,10 +62,10 @@ next one.** Skip anything already done. Keep all clothes and looks. Put new data
 
 - `index.html`: the page. `style.css`: the look (colours are variables at the top).
 - `db.js`: storage in the browser's IndexedDB. `app.js`: pages, closet and backup.
-  `mix.js`: Mix & match and Saved looks.
-- An item is `{ id, photo, cutout, show, type, colour, style, season, description, addedAt }`. `photo` is a shrunken
+  `mix.js`: Mix & match. `looks.js`: Saved looks (speed dial, All looks, categories, saving a look).
+- An item is `{ id, photo, cutout, show, type, colour, style, season, name, description, addedAt }`. `photo` is a shrunken
   JPEG data URL, `type` is top/bottom/shoes, `style` is casual/dressy. Items and backups from before
-  milestone 4 have no `season` or `description`, so always allow for that.
+  milestone 4 have no `season` or `description`, and older ones have no `name`, so always allow for that. Without a name, `automaticName()` is shown.
 - `tagging.js`: the "Tag it for me" button. It must never get in the way of adding by hand. It is
   switched off by `TAGGING_ON = false` at the top of the file. When on, the button shows only on
   localhost, until the helper is deployed (`HELPER_URL`). Season and description work without it.
@@ -94,10 +93,15 @@ next one.** Skip anything already done. Keep all clothes and looks. Put new data
   Looks are numbered from the oldest.
 - Closet: `arrange()` in `app.js` puts each arch in the shorter column, in units of 1% of the wall's width. Pictures are added by
   an IntersectionObserver when an arch comes near and removed when it is far away, to keep phones quick.
-- A look is `{ id, top, bottom, shoes, addedAt }`, where top/bottom/shoes are item ids and `id` is
-  those three joined, so the same outfit can't be saved twice. Deleting an item deletes its looks.
-- A backup is one JSON file: `{ app: "outfit-app", version: 2, exportedAt, items, looks }`.
-  Version 1 had no looks. Restoring adds or updates and never deletes. Keep old backups restorable.
+- A look is `{ id, top, bottom, shoes, name, categories, addedAt }`: top/bottom/shoes are item ids, `categories` are category ids,
+  and `id` is the three item ids joined, so the same outfit can't be saved twice. Changing its pieces therefore changes its id:
+  `saveLook(look, old)` swaps them in one step and keeps its keys. `name` can be empty (shown as Look 01). Deleting an item deletes its looks.
+- A category is `{ id, name, order, keys }`, where `keys` is up to nine look ids or null. Always read keys with `lookOnKey()`: a key
+  whose look is gone or has left the category counts as empty. With all nine taken, a look is in the category without a key.
+  The three starting categories are made only when the storage is created or upgraded, so deleted ones stay deleted.
+- `createOutfit(look)` draws a look at any size. `--hem` is the room under the top, smaller in small outfits.
+- A backup is one JSON file: `{ app: "outfit-app", version: 3, exportedAt, items, looks, categories }`.
+  Version 1 had no looks; version 2 had no categories or look names. Restoring adds or updates and never deletes (`mergeBackup()`). Keep old backups restorable.
 - Browser storage belongs to one web address. Moving to a new address (milestone 3) means
   backing up at the old one and restoring at the new one.
 

@@ -13,6 +13,7 @@ const FILES = [
   "db.js",
   "app.js",
   "mix.js",
+  "looks.js",
   "tagging.js",
   "cutout.js",
   "cutout-worker.js",

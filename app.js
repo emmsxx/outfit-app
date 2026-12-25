@@ -2,9 +2,11 @@ const TYPES = { top: "Top", bottom: "Bottom", shoes: "Shoes" };
 const STYLES = { casual: "Casual", dressy: "Dressy" };
 const SEASONS = ["all year", "spring", "summer", "autumn", "winter"];
 const DESCRIPTION_MAX = 120;
+const PIECE_NAME_MAX = 40;
+const NAME_MAX = 24; // names of looks and categories
 const COLOURS = {
   white: "#ffffff", cream: "#f6ecd6", beige: "#d9c3a5", brown: "#8a6248",
-  grey: "#a9a9ae", black: "#2b2a2e", red: "#c94f55", pink: "#f0b3c4",
+  grey: "#a9a9ae", black: "#2b2a2e", red: "#c94f55", burgundy: "#74223a", pink: "#f0b3c4",
   orange: "#eda46c", yellow: "#f3d97c", green: "#8fb58c", blue: "#8db4dc",
   navy: "#34466b", purple: "#ab91cc",
   multicolour: "conic-gradient(#f0b3c4, #f3d97c, #8fb58c, #8db4dc, #ab91cc, #f0b3c4)",
@@ -16,7 +18,7 @@ const $ = (id) => document.getElementById(id);
 const form = $("item-form");
 
 let items = [];
-let looks = []; // saved outfits: { id, top, bottom, shoes, addedAt }, holding item ids
+let looks = []; // saved outfits: { id, top, bottom, shoes, name, categories, addedAt }, holding item and category ids
 let filter = "all";
 let editing = null; // the item being edited, or null when adding
 let photo = null; // the original photo in the form
@@ -25,7 +27,7 @@ let photoRequest = 0;
 
 /* ---------- Pages ---------- */
 
-const PAGES = { closet: "Emma's closet", mix: "Mix & match", looks: "Saved looks" };
+const PAGES = { closet: "Emma's closet", mix: "Mix & match", looks: "Saved looks", "all-looks": "All looks" };
 let page = "mix"; // the page that opens first
 
 // The page is in the address (#mix), so the phone's back button works.
@@ -34,12 +36,11 @@ function showPage() {
   page = Object.hasOwn(PAGES, asked) ? asked : "mix";
   for (const name of Object.keys(PAGES)) $(`page-${name}`).hidden = name !== page;
   for (const link of document.querySelectorAll("nav a")) {
-    if (link.hash === `#${page}`) link.setAttribute("aria-current", "page");
+    if (link.hash === `#${page === "all-looks" ? "looks" : page}`) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   document.body.dataset.page = page;
-  $("page-title").textContent = document.title = PAGES[page];
-  document.querySelector("meta[name=theme-color]").content = page === "looks" ? "#e2f3ef" : "#4a2a1e";
+  document.title = PAGES[page];
   scrollTo(0, 0);
   document.body.scrollTop = 0; // on a laptop the phone shape scrolls, not the window
 }
@@ -51,7 +52,8 @@ async function refresh() {
   const newestFirst = (a, b) => b.addedAt - a.addedAt;
   const saved = await db.load();
   items = saved.items.sort(newestFirst);
-  looks = saved.looks.sort(newestFirst);
+  looks = saved.looks.map((look) => ({ name: "", categories: [], ...look })).sort(newestFirst); // older looks had neither
+  categories = saved.categories.sort((a, b) => a.order - b.order);
   render();
   renderMix();
   renderLooks();
@@ -80,7 +82,7 @@ function render() {
 // Every word has to be found somewhere: "black dressy top" or "summer skirt".
 function matches(item, words) {
   if (!words.length) return true;
-  const text = [item.description, item.colour, TYPES[item.type], PLURALS[item.type], item.style, item.season ?? "all year"]
+  const text = [item.name, automaticName(item), item.description, item.colour, TYPES[item.type], PLURALS[item.type], item.style, item.season ?? "all year"]
     .join(" ").toLowerCase();
   return words.every((word) => text.includes(word));
 }
@@ -102,22 +104,26 @@ function arrange(shown, niches) {
   });
 }
 
-// Pictures are added as their arch comes near, and taken away again when it is far off, so a big closet
-// doesn't fill the phone's memory.
-const nearby = new IntersectionObserver((entries) => {
-  for (const { target, isIntersecting } of entries) {
-    const arch = target.querySelector(".arch");
-    if (!isIntersecting) arch.replaceChildren();
-    else if (!arch.firstChild) {
-      const item = items.find(({ id }) => id === target.dataset.id);
-      if (!item) continue;
-      const image = createPicture(item);
-      image.alt = "";
-      arch.append(image);
-      fit(arch).finally(() => image.classList.add("ready"));
+// Pictures are added as their place comes near, and taken away again when it is far off, so a big closet
+// doesn't fill the phone's memory. `fill` puts the picture in the [data-picture] inside each watched entry.
+function watchPictures(root, fill) {
+  return new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      const holder = target.querySelector("[data-picture]");
+      if (!isIntersecting) holder.replaceChildren();
+      else if (!holder.firstChild) fill(holder, target.dataset.id);
     }
-  }
-}, { root: $("wall"), rootMargin: "100% 0px" });
+  }, { root, rootMargin: "100% 0px" });
+}
+
+const nearby = watchPictures($("wall"), (arch, id) => {
+  const item = items.find((other) => other.id === id);
+  if (!item) return;
+  const image = createPicture(item);
+  image.alt = "";
+  arch.append(image);
+  fit(arch).finally(() => image.classList.add("ready"));
+});
 
 // The picture to show for a piece: its cut-out, unless they prefer the original.
 function createPicture(item) {
@@ -132,17 +138,17 @@ function createPicture(item) {
 function createNiche(item) {
   const arch = document.createElement("span");
   arch.className = "arch";
+  arch.dataset.picture = "";
   const shelf = document.createElement("i");
   shelf.className = "shelf";
   const caption = document.createElement("span");
   caption.className = "caption";
-  const name = `${item.colour} ${pieceName(item)}`;
-  caption.textContent = capital(name);
+  caption.textContent = item.name || automaticName(item);
 
   const button = document.createElement("button");
   button.type = "button";
   button.className = "niche";
-  button.setAttribute("aria-label", `Edit ${item.description || `${name}, ${item.style}`}`);
+  button.setAttribute("aria-label", `Edit ${item.name || item.description || `${automaticName(item)}, ${item.style}`}`);
   button.append(arch, shelf, caption);
   button.addEventListener("click", () => openForm(item));
 
@@ -217,7 +223,8 @@ function openForm(item = null) {
   for (const name of ["type", "colour", "style"]) {
     if (item) form.elements[name].value = item[name];
   }
-  // Pieces saved before milestone 4 have no season or description.
+  // Older pieces have no name, season or description.
+  form.elements.name.value = item?.name ?? "";
   form.elements.season.value = item?.season ?? "all year";
   form.elements.description.value = item?.description ?? "";
   $("item-title").textContent = item ? "Edit piece" : "Add a piece";
@@ -297,7 +304,7 @@ $("photo-input").addEventListener("change", async (event) => {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const { type, colour, style, season, description, show } = Object.fromEntries(new FormData(form));
+  const { type, colour, style, season, name, description, show } = Object.fromEntries(new FormData(form));
   const missing = [
     !photo && "a photo", !type && "a type", !colour && "a colour", !style && "a style",
   ].filter(Boolean);
@@ -313,6 +320,7 @@ form.addEventListener("submit", async (event) => {
   const item = {
     id: editing?.id ?? `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
     photo, cutout, show, type, colour, style, season,
+    name: name.trim(),
     description: description.trim(),
     addedAt: editing?.addedAt ?? Date.now(),
   };
@@ -367,7 +375,7 @@ $("save-backup").addEventListener("click", async () => {
     return;
   }
   const exportedAt = new Date().toISOString();
-  const text = JSON.stringify({ app: "outfit-app", version: 2, exportedAt, items, looks });
+  const text = JSON.stringify({ app: "outfit-app", version: 3, exportedAt, items, looks, categories });
   const file = new File([text], `closet-backup-${exportedAt.slice(0, 10)}.json`, { type: "application/json" });
   try {
     // Phones that support it get the share sheet (Files, Drive…); everything else downloads.
@@ -413,7 +421,7 @@ $("restore-input").addEventListener("change", async (event) => {
     return;
   }
   try {
-    await db.save(restored);
+    await db.save(mergeBackup(restored));
     await refresh();
     $("backup-message").textContent = `Restored ${contents(restored)}.`;
   } catch (error) {
@@ -423,22 +431,62 @@ $("restore-input").addEventListener("change", async (event) => {
 
 function readBackup(text) {
   const backup = JSON.parse(text);
-  if (backup.app !== "outfit-app" || ![1, 2].includes(backup.version) || !backup.items.every(isValidItem)) {
+  if (backup.app !== "outfit-app" || ![1, 2, 3].includes(backup.version) || !backup.items.every(isValidItem)) {
     throw new Error("Not a closet backup");
   }
   const backupLooks = backup.version === 1 ? [] : backup.looks; // version 1 had no looks
   const ids = new Set(backup.items.map((item) => item.id));
   if (!backupLooks.every((look) => isValidLook(look, ids))) throw new Error("Broken look");
+  const backupCategories = backup.version < 3 ? [] : backup.categories; // added in version 3
+  if (!backupCategories.every(isValidCategory)) throw new Error("Broken category");
   return {
-    items: backup.items.map(({ id, photo, type, colour, style, addedAt, season = "all year", description = "", cutout = null, show = "original" }) =>
-      ({ id, photo, cutout, show, type, colour, style, season, description: description.slice(0, DESCRIPTION_MAX), addedAt })),
-    looks: backupLooks.map(({ top, bottom, shoes, addedAt }) =>
-      ({ id: lookId({ top, bottom, shoes }), top, bottom, shoes, addedAt })),
+    items: backup.items.map(({ id, photo, type, colour, style, addedAt, name, season = "all year", description = "", cutout = null, show = "original" }) =>
+      ({ id, photo, cutout, show, type, colour, style, season, name: name?.slice(0, PIECE_NAME_MAX), description: description.slice(0, DESCRIPTION_MAX), addedAt })),
+    looks: backupLooks.map(({ top, bottom, shoes, addedAt, name = "", categories: groups = [] }) =>
+      ({ id: lookId({ top, bottom, shoes }), top, bottom, shoes, name: name.slice(0, NAME_MAX), categories: groups, addedAt })),
+    categories: backupCategories.map(({ id, name, order, keys }) => ({ id, name: name.slice(0, NAME_MAX), order, keys: keys.slice(0, 9) })),
   };
 }
 
 function isValidLook(look, ids) {
-  return Object.keys(TYPES).every((type) => ids.has(look[type])) && Number.isFinite(look.addedAt);
+  return Object.keys(TYPES).every((type) => ids.has(look[type])) && Number.isFinite(look.addedAt)
+    && (look.name === undefined || typeof look.name === "string")
+    && (look.categories === undefined || (Array.isArray(look.categories) && look.categories.every((id) => typeof id === "string")));
+}
+
+function isValidCategory({ id, name, order, keys }) {
+  return typeof id === "string" && typeof name === "string" && name.trim() !== "" && Number.isFinite(order)
+    && Array.isArray(keys) && keys.every((key) => key === null || typeof key === "string");
+}
+
+// Fits a backup into what is already here. Nothing here is lost: looks keep their extra categories, and when both
+// want the same speed dial key, the backup gets it and the other look moves to a free one.
+function mergeBackup(restored) {
+  const sameName = (a, b) => a.name.toLowerCase() === b.name.toLowerCase();
+  const newIds = {}; // a category made on another device can have the same name but another id
+  let order = Math.max(-1, ...categories.map((category) => category.order));
+  const merged = restored.categories.map((category) => {
+    const own = findCategory(category.id) ?? categories.find((other) => sameName(other, category));
+    newIds[category.id] = own?.id ?? category.id;
+    const keys = KEYS.map((key) => category.keys[key] ?? null);
+    const moved = (own?.keys ?? []).map((id, key) => ({ id, key }))
+      .filter(({ id }) => id && !keys.includes(id) && findLook(id)?.categories.includes(own.id));
+    for (const { id, key } of moved) {
+      const place = keys[key] ? keys.indexOf(null) : key;
+      if (place >= 0) keys[place] = id;
+    }
+    return { id: newIds[category.id], name: category.name, order: own?.order ?? ++order, keys };
+  });
+  return {
+    // Backups from before pieces had names mustn't wipe them.
+    items: restored.items.map((item) => ({ ...item, name: item.name ?? items.find(({ id }) => id === item.id)?.name ?? "" })),
+    looks: restored.looks.map((look) => {
+      const own = findLook(look.id);
+      const groups = look.categories.map((id) => newIds[id] ?? id);
+      return { ...look, name: look.name || own?.name || "", categories: [...new Set([...groups, ...(own?.categories ?? [])])] };
+    }),
+    categories: merged,
+  };
 }
 
 function isValidItem(item) {
@@ -450,6 +498,7 @@ function isValidItem(item) {
     && (!item.cutout || (typeof item.cutout === "string" && item.cutout.startsWith("data:image/")))
     && (item.show === undefined || ["cutout", "original"].includes(item.show))
     && (item.season === undefined || SEASONS.includes(item.season)) // added in milestone 4
+    && (item.name === undefined || typeof item.name === "string")
     && (item.description === undefined || typeof item.description === "string")
     && Number.isFinite(item.addedAt);
 }

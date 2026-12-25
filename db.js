@@ -1,13 +1,20 @@
-// Stores closet items and saved looks in IndexedDB, on this device.
+// Stores closet items, saved looks and look categories in IndexedDB, on this device.
 const db = (() => {
+  const STORES = ["items", "looks", "categories"];
   let opening;
 
   function open() {
     opening ??= new Promise((resolve, reject) => {
-      const request = indexedDB.open("outfit-app", 2);
+      const request = indexedDB.open("outfit-app", 3);
       request.onupgradeneeded = (event) => {
         if (event.oldVersion < 1) request.result.createObjectStore("items", { keyPath: "id" });
         if (event.oldVersion < 2) request.result.createObjectStore("looks", { keyPath: "id" });
+        if (event.oldVersion < 3) {
+          // Made only once, so a category someone deletes doesn't come back.
+          const store = request.result.createObjectStore("categories", { keyPath: "id" });
+          [["office", "Office"], ["casual", "Casual"], ["going-out", "Going out"]]
+            .forEach(([id, name], order) => store.put({ id, name, order, keys: [] }));
+        }
       };
       request.onsuccess = () => {
         // Lets a newer version of the app, open in another tab, update the storage.
@@ -25,26 +32,28 @@ const db = (() => {
   async function run(mode, work) {
     const database = await open();
     return new Promise((resolve, reject) => {
-      const transaction = database.transaction(["items", "looks"], mode);
-      const result = work(transaction.objectStore("items"), transaction.objectStore("looks"));
+      const transaction = database.transaction(STORES, mode);
+      const result = work((name) => transaction.objectStore(name));
       transaction.oncomplete = () => resolve(result);
       transaction.onerror = transaction.onabort = () => reject(transaction.error);
     });
   }
 
+  // Both take { items, looks, categories }: records to save, and ids to remove.
+  const change = (saved, removed = {}) => run("readwrite", (store) => {
+    for (const name of STORES) {
+      removed[name]?.forEach((id) => store(name).delete(id));
+      saved[name]?.forEach((record) => store(name).put(record));
+    }
+  });
+
   return {
     async load() {
-      const requests = await run("readonly", (items, looks) => [items.getAll(), looks.getAll()]);
-      return { items: requests[0].result, looks: requests[1].result };
+      const requests = await run("readonly", (store) => STORES.map((name) => store(name).getAll()));
+      return Object.fromEntries(STORES.map((name, i) => [name, requests[i].result]));
     },
-    save: ({ items = [], looks = [] }) => run("readwrite", (itemStore, lookStore) => {
-      items.forEach((item) => itemStore.put(item));
-      looks.forEach((look) => lookStore.put(look));
-    }),
-    // Takes ids.
-    remove: ({ items = [], looks = [] }) => run("readwrite", (itemStore, lookStore) => {
-      items.forEach((id) => itemStore.delete(id));
-      looks.forEach((id) => lookStore.delete(id));
-    }),
+    change,
+    save: (saved) => change(saved),
+    remove: (removed) => change({}, removed),
   };
 })();

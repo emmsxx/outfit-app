@@ -11,18 +11,19 @@ const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lookId = (look) => ROW_TYPES.map((type) => look[type]).join("|");
 const looksUsing = (itemId) => looks.filter((look) => ROW_TYPES.some((type) => look[type] === itemId));
 
-// A short word for a piece, such as "jeans" or "heels", taken from its description when there is one.
+// A short word for a piece, such as "jeans" or "heels", taken from its name or description when they have one.
 const PIECE_WORDS = {
   top: ["t-shirt", "tee", "shirt", "blouse", "jumper", "sweater", "cardigan", "hoodie", "jacket", "blazer", "coat", "vest", "cami", "corset", "bodysuit", "polo", "dress"],
   bottom: ["jeans", "skirt", "shorts", "trousers", "leggings", "joggers", "chinos", "culottes", "pants"],
   shoes: ["heels", "boots", "trainers", "sneakers", "sandals", "flats", "loafers", "pumps", "mules", "ballerinas", "slippers"],
 };
 function pieceName(item, type = item.type) {
-  const words = item?.description?.toLowerCase().match(/[a-z-]+/g) ?? [];
+  const words = `${item?.name ?? ""} ${item?.description ?? ""}`.toLowerCase().match(/[a-z-]+/g) ?? [];
   return PIECE_WORDS[type].find((word) => words.includes(word)) ?? type;
 }
 const capital = (word) => word[0].toUpperCase() + word.slice(1);
-const describe = (item) => item.description || `${item.colour} ${item.style} ${item.type}`;
+const automaticName = (item) => capital(`${item.colour} ${pieceName(item)}`); // for pieces without a name
+const describe = (item) => item.name || item.description || `${item.colour} ${item.style} ${item.type}`;
 
 /* ---------- Mix & match ---------- */
 
@@ -204,11 +205,10 @@ function updateMix() {
   }
   const saved = looks.some((look) => look.id === lookId(chosen));
   $("save-look").disabled = ROW_TYPES.some((type) => !chosen[type]);
-  $("save-look").setAttribute("aria-pressed", saved);
   $("save-look").textContent = saved ? "Saved" : "Save";
   $("undo").disabled = undoStep() < 0;
   $("shuffle").disabled = !ROW_TYPES.some(canShuffle);
-  if (!noteTimer) drawDots($("display-left"), "WHAT TO WEAR?");
+  if (!noteTimer) drawDots($("display-left"), mixPrompt());
   drawDots($("display-right"), lookNumber());
 }
 
@@ -232,14 +232,14 @@ const DOTS = {
 function drawDots(svg, text) {
   if (svg.getAttribute("aria-label") === text) return;
   let path = "";
-  [...text.toUpperCase()].forEach((letter, i) => {
+  [...text.toUpperCase().normalize("NFD").replace(/\p{M}/gu, "")].forEach((letter, i) => {
     const dots = DOTS[letter] ?? DOTS[" "];
     for (let y = 0; y < 7; y++) {
       const line = parseInt(dots.slice(y * 2, y * 2 + 2), 16);
       for (let x = 0; x < 5; x++) if (line & (16 >> x)) path += `M${i * 6 + x} ${y}h.88v.88h-.88z`;
     }
   });
-  svg.setAttribute("viewBox", `0 0 ${text.length * 6 - 1} 7`);
+  svg.setAttribute("viewBox", `0 0 ${Math.max(1, text.length * 6 - 1)} 7`);
   svg.setAttribute("aria-label", text);
   svg.innerHTML = `<path d="${path}"/>`;
 }
@@ -256,7 +256,7 @@ function flashDisplay(text) {
   drawDots($("display-left"), text);
   noteTimer = setTimeout(() => {
     noteTimer = null;
-    drawDots($("display-left"), "WHAT TO WEAR?");
+    drawDots($("display-left"), mixPrompt());
   }, 1800);
 }
 
@@ -357,26 +357,17 @@ for (const button of document.querySelectorAll("[data-lock]")) {
   });
 }
 
-let savingLook = false;
-$("save-look").addEventListener("click", async () => {
-  if (savingLook || shuffling) return;
-  savingLook = true;
-  const look = { id: lookId(chosen), ...chosen, addedAt: Date.now() };
-  const saved = looks.some(({ id }) => id === look.id);
-  try {
-    if (saved) await db.remove({ looks: [look.id] });
-    else await db.save({ looks: [look] });
-    looks = saved ? looks.filter(({ id }) => id !== look.id) : [look, ...looks];
-    flashDisplay(saved ? "REMOVED" : "XOXO");
-    updateMix();
-    renderLooks();
-    $("mix-status").textContent = saved ? "Removed from saved looks" : "Look saved";
-  } catch (error) {
-    toast(storageMessage(error));
-  } finally {
-    savingLook = false;
-  }
+// Asks for a name and categories first (looks.js).
+$("save-look").addEventListener("click", () => {
+  if (!shuffling) openLookForm();
 });
+
+// What the display says while nothing else is happening.
+function mixPrompt() {
+  if (editingLook) return `EDIT ${lookName(editingLook)}`.slice(0, 13).trim().toUpperCase();
+  if (waitingKey) return `FOR ${findCategory(waitingKey.category)?.name ?? ""}`.slice(0, 13).trim().toUpperCase();
+  return "WHAT TO WEAR?";
+}
 
 // Left and right change the piece; up and down change the row.
 document.addEventListener("keydown", (event) => {
@@ -393,53 +384,3 @@ document.addEventListener("keydown", (event) => {
   }
   rows[activeType].track.focus();
 });
-
-/* ---------- Saved looks ---------- */
-
-function renderLooks() {
-  $("looks-grid").replaceChildren(...looks.map(createLook));
-  $("looks-empty").hidden = looks.length > 0;
-}
-
-function createLook(look) {
-  const pieces = ROW_TYPES.map((type) => items.find((item) => item.id === look[type])).filter(Boolean);
-  const name = pieces.map(describe).join(", ");
-
-  const card = document.createElement("button");
-  card.type = "button";
-  card.className = "card";
-  card.setAttribute("aria-label", `Open look: ${name}`);
-  card.append(...pieces.map(createPhoto));
-  card.addEventListener("click", () => {
-    for (const type of ROW_TYPES) {
-      chosen[type] = look[type];
-      locked[type] = false;
-    }
-    earlier.length = 0;
-    renderMix();
-    location.hash = "mix";
-  });
-
-  const remove = document.createElement("button");
-  remove.type = "button";
-  remove.className = "remove-look";
-  remove.setAttribute("aria-label", `Remove look: ${name}`);
-  remove.innerHTML = '<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.6 3.5 9.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.5 2.4c0 6.2-8.500 11.100-8.500 11.100Z"/></svg>';
-  remove.addEventListener("click", async () => {
-    if (!confirm("Remove this saved look? The pieces stay in your closet.")) return;
-    try {
-      await db.remove({ looks: [look.id] });
-      looks = looks.filter(({ id }) => id !== look.id);
-      renderLooks();
-      updateMix();
-      toast("Look removed");
-    } catch (error) {
-      toast(storageMessage(error));
-    }
-  });
-
-  const entry = document.createElement("li");
-  entry.className = "look";
-  entry.append(card, remove);
-  return entry;
-}

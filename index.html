@@ -14,10 +14,6 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body ontouchstart="" data-page="mix"> <!-- lets iPhones show the button squish -->
-  <header>
-    <h1 id="page-title">Emma's closet</h1>
-  </header>
-
   <main>
     <!-- The same phone, with the closet as a wall of lit arches on its screen -->
     <section id="page-closet" class="phone-page" aria-label="Closet" hidden>
@@ -29,9 +25,9 @@
             <input type="search" id="search" placeholder="Try jeans, black or summer" aria-label="Search your closet" autocomplete="off" enterkeyhint="search">
             <button type="button" id="search-close" aria-label="Close search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
           </div>
-          <div id="wall" tabindex="-1">
-            <p id="empty" hidden></p>
-            <ul id="grid"></ul>
+          <div id="wall" class="wall" tabindex="-1">
+            <p id="empty" class="wall-empty" hidden></p>
+            <ul id="grid" class="plaster"></ul>
           </div>
         </div>
       </div>
@@ -70,7 +66,7 @@
       <div class="controls">
         <button type="button" id="undo" class="key left" disabled>Undo</button>
         <button type="button" id="shuffle" class="key big">Shuffle</button>
-        <button type="button" id="save-look" class="key right" aria-pressed="false">Save</button>
+        <button type="button" id="save-look" class="key right">Save</button>
         <div class="locks key-row" role="group" aria-label="Lock a piece">
           <button type="button" class="key lock" data-lock="top" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM12 14.500v2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Top</span></button>
           <button type="button" class="key lock" data-lock="bottom" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM12 14.500v2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Bottom</span></button>
@@ -80,9 +76,45 @@
       <p id="mix-status" class="sr-only" role="status"></p>
     </section>
 
-    <section id="page-looks" hidden>
-      <p id="looks-empty" class="empty">No saved looks yet. Find an outfit you love in Mix &amp; match and tap Save.</p>
-      <ul id="looks-grid" class="grid"></ul>
+    <!-- Speed dial: the chosen look on the screen, and nine keys for each category -->
+    <section id="page-looks" class="phone-page" aria-label="Saved looks" hidden>
+      <p class="nameplate">Emma's closet</p>
+      <div class="display"><svg id="dial-title" role="img"></svg><svg id="dial-look" role="img"></svg></div>
+      <div class="bezel">
+        <div class="screen glass">
+          <button type="button" id="dial-screen" hidden></button>
+          <p id="dial-empty" hidden></p>
+          <a href="#all-looks" id="see-all" class="screen-key">See all</a>
+          <button type="button" id="edit-look" class="screen-key">Edit</button>
+        </div>
+      </div>
+      <i class="hinge"></i>
+      <div class="controls dial">
+        <div class="key-row with-end">
+          <div id="dial-tabs" class="tabs" role="group" aria-label="Category"></div>
+          <button type="button" id="open-categories" class="key" aria-label="Add or change categories">+</button>
+        </div>
+        <div id="dial-keys"></div>
+      </div>
+    </section>
+
+    <!-- Every look, as instant photos -->
+    <section id="page-all-looks" class="phone-page" aria-label="All looks" hidden>
+      <p class="nameplate">Emma's closet</p>
+      <div class="display"><svg id="photos-title" role="img"></svg><svg id="photos-count" role="img"></svg></div>
+      <div class="bezel">
+        <div class="screen wall-screen">
+          <div id="photo-wall" class="wall" tabindex="-1">
+            <p id="photos-empty" class="wall-empty" hidden></p>
+            <ul id="photos" class="plaster"></ul>
+          </div>
+        </div>
+      </div>
+      <i class="hinge"></i>
+      <div class="controls">
+        <div class="key-row"><div id="photo-tabs" class="tabs" role="group" aria-label="Show"></div></div>
+        <a href="#looks" class="key back">Speed dial</a>
+      </div>
     </section>
   </main>
 
@@ -149,6 +181,10 @@
         </div>
       </fieldset>
 
+      <label class="field">Name (optional)
+        <input type="text" name="name" maxlength="40" placeholder="Favourite jeans" autocomplete="off">
+      </label>
+
       <label class="field">Description (optional)
         <input type="text" name="description" maxlength="120" autocomplete="off">
       </label>
@@ -160,6 +196,57 @@
         <button type="submit" id="save-item" class="button primary">Save</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="look-dialog" aria-labelledby="look-title">
+    <form id="look-form">
+      <h2 id="look-title"></h2>
+      <div id="look-preview"></div>
+      <label class="field">Name (optional)
+        <input type="text" id="look-name" maxlength="24" placeholder="Dinner" autocomplete="off" enterkeyhint="done">
+      </label>
+      <fieldset>
+        <legend>Categories</legend>
+        <div id="look-categories" class="chips"></div>
+      </fieldset>
+      <p class="muted">Pick as many as you like. Every look is also in All looks.</p>
+      <div class="stack">
+        <button type="submit" id="look-save" class="button primary"></button>
+        <button type="button" id="look-save-new" class="button quiet">Save as a new look</button>
+        <button type="button" id="look-edit" class="button quiet">Edit in Mix &amp; match</button>
+      </div>
+      <div class="actions">
+        <button type="button" id="look-delete" class="button danger">Delete</button>
+        <button type="button" class="button quiet" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="choose-dialog" aria-labelledby="choose-title">
+    <h2 id="choose-title"></h2>
+    <button type="button" id="choose-new" class="button primary">Make a new look</button>
+    <p>Or pick one you've saved:</p>
+    <div id="choose-list"></div>
+    <div class="actions">
+      <button type="button" class="button quiet" data-close>Cancel</button>
+    </div>
+  </dialog>
+
+  <dialog id="categories-dialog" aria-labelledby="categories-title">
+    <h2 id="categories-title">Categories</h2>
+    <form id="category-form">
+      <label class="field">New category
+        <input type="text" id="category-name" maxlength="16" placeholder="Holiday" autocomplete="off" enterkeyhint="done">
+      </label>
+      <button type="submit" class="button primary">Add</button>
+    </form>
+    <p id="category-error" class="error" role="alert"></p>
+    <hr>
+    <ul id="category-list"></ul>
+    <p class="muted">Tap a name to change it. Deleting a category never deletes its looks.</p>
+    <div class="actions">
+      <button type="button" class="button quiet" data-close>Done</button>
+    </div>
   </dialog>
 
   <dialog id="crop-dialog" aria-labelledby="crop-title">
@@ -255,6 +342,7 @@
   <script src="db.js"></script>
   <script src="app.js"></script>
   <script src="mix.js"></script>
+  <script src="looks.js"></script>
   <script src="tagging.js"></script>
   <script src="cutout.js"></script>
 </body>

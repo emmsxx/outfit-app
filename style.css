@@ -5,14 +5,14 @@
 :root {
   /* The palette. Every page uses these names; don't add colours elsewhere. */
   --choc-dark: #26120c;   /* tab bar, and text on light colours */
-  --choc: #4a2a1e;        /* the phone; same as the manifest */
+  --choc: #4a2a1e;        /* the phone; same as theme-color and the manifest */
   --choc-light: #8c5c48;  /* where light catches the phone */
   --bronze: #dba998;      /* rose-bronze trim */
   --bronze-light: #f6d8cb;
   --bronze-dark: #8a5443;
   --wall: #cd9a88;        /* terracotta behind the window */
   --aqua: #b7dfd8;        /* screens */
-  --aqua-light: #e2f3ef;  /* top of the Closet page; same as theme-color */
+  --aqua-light: #e2f3ef;
   --aqua-deep: #64aca5;
   --teal: #1a504f;        /* main buttons: white text */
   --teal-light: #2f7a78;
@@ -29,7 +29,7 @@
   --masthead: "Anton", Impact, sans-serif;
   --sans: "Jost", system-ui, sans-serif;
   --radius: 12px;
-  --edge: 16px;           /* space at the sides of the page */
+  --hem: 10px;            /* room for the shadow under a top; less in small outfits */
   --phone: 100vw;         /* how wide the phone is; see the laptop rules */
   --gap: 0px;             /* space above and below it on a laptop */
   --tabs: calc(66px + env(safe-area-inset-bottom));
@@ -38,17 +38,14 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 
-html { background: var(--aqua-light); }
+html { background: var(--choc); }
 body {
   position: relative;
   margin: 0 auto;
-  padding: calc(16px + env(safe-area-inset-top)) var(--edge) calc(var(--tabs) + 16px);
+  padding-bottom: var(--tabs);
   color: var(--choc-dark);
   font: 16px/1.5 var(--sans);
 }
-/* Its own layer, because iPhones don't support fixed background images */
-body::before { content: ""; position: fixed; z-index: -1; inset: 0; background: linear-gradient(var(--aqua-light), var(--aqua)); }
-
 /* On a laptop the app keeps the shape of a phone, in the middle of the window */
 @media (min-width: 600px) {
   :root { --gap: 12px; --phone: clamp(340px, (100dvh - 24px) * 0.48, 440px); }
@@ -60,23 +57,12 @@ body::before { content: ""; position: fixed; z-index: -1; inset: 0; background: 
     overflow: hidden auto;
     scrollbar-width: none;
     border-radius: 38px;
-    background: linear-gradient(var(--aqua-light), var(--aqua));
+    background: var(--choc);
     box-shadow: 0 0 0 1px var(--bronze-dark), 0 14px 40px rgb(38 18 12 / 35%);
   }
-  body::before { display: none; }
   nav { border-radius: 0 0 38px 38px; }
 }
 
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 52px;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
-  background: var(--divider) bottom / 100% 1px no-repeat;
-}
-h1 { margin: 0; font: 400 1.375rem/1.2 var(--masthead); letter-spacing: 0.12em; text-transform: uppercase; }
 h2 { margin: 0 0 14px; color: var(--teal); font-size: 1.25rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
 hr { width: 100%; height: 1px; margin: 16px 0; border: 0; background: var(--divider); }
 .muted { font-size: 0.875rem; }
@@ -136,42 +122,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   color: #fff;
   font-weight: 600;
 }
-input[type="radio"], #photo-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chips input, #colours input, #photo-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 
-/* Closet */
-.empty { margin: 72px auto; max-width: 280px; text-align: center; }
-section > .empty { padding: 24px; background: var(--pink-light); border: 1px solid var(--bronze); border-radius: var(--radius); }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.card {
-  display: block;
-  width: 100%;
-  padding: 0;
-  overflow: hidden;
-  background: linear-gradient(var(--pink-light), var(--pink));
-  border: 1px solid var(--bronze);
-  border-radius: var(--radius);
-  text-align: left;
-}
-/* Cut-outs are square with even padding, so in a square space they fill about 85% of it */
-.card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
-.card img.sticker { object-fit: contain; }
-.card span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 10px;
-  background: var(--divider) top / 100% 1px no-repeat;
-  font-size: 0.8125rem;
-  line-height: 1.3;
-}
-.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgb(38 18 12 / 45%); }
+.empty { text-align: center; }
 
 /* Page tabs */
 nav {
@@ -194,8 +147,6 @@ nav a:focus-visible { outline-color: var(--aqua); outline-offset: -2px; }
 
 /* Mix & match: the page is a flip phone, with the outfit in an arched window on its screen */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-body:not([data-page="looks"]) { padding: 0 0 var(--tabs); }
-body:not([data-page="looks"]) header { display: none; }
 .phone-page {
   --big: 80px;            /* the teal button in the middle */
   --small: 48px;          /* the other buttons */
@@ -282,9 +233,9 @@ body:not([data-page="looks"]) header { display: none; }
 /* The outfit. The three rows overlap, and each swipes on its own */
 #rows { position: absolute; z-index: 1; inset: 20px var(--side) calc(var(--floor) - 1px); }
 .track, .row .empty { position: absolute; left: 0; right: 0; }
-.top :is(.track, .empty) { z-index: 2; top: 0; height: calc(45% + 10px); } /* 10px for the shadow under the hem */
-.bottom :is(.track, .empty) { z-index: 1; top: 37%; height: 63%; }
-.shoes :is(.track, .empty) { z-index: 3; top: 79%; height: 21%; }
+.top :is(.track, .empty), .piece.top { z-index: 2; top: 0; height: calc(45% + var(--hem)); }
+.bottom :is(.track, .empty), .piece.bottom { z-index: 1; top: 37%; height: 63%; }
+.shoes :is(.track, .empty), .piece.shoes { z-index: 3; top: 79%; height: 21%; }
 .track {
   display: flex;
   overflow-x: auto;
@@ -306,11 +257,11 @@ body:not([data-page="looks"]) header { display: none; }
   scroll-snap-align: center;
   scroll-snap-stop: always;
 }
-.slide img { position: absolute; left: 14%; width: 72%; height: 100%; object-fit: contain; object-position: top; }
-.top .slide img { object-position: bottom; }
-.shoes .slide img { left: 54%; width: 44%; object-position: bottom right; }
+:is(.slide, .piece) img { position: absolute; left: 14%; width: 72%; height: 100%; object-fit: contain; object-position: top; }
+:is(.top .slide, .piece.top) img { object-position: bottom; }
+:is(.shoes .slide, .piece.shoes) img { left: 54%; width: 44%; object-position: bottom right; }
 /* Measured cut-outs: scaled so the piece itself, not its empty border, fills the space (see fit() in mix.js) */
-.slide img.fitted {
+:is(.slide, .piece) img.fitted {
   --size: min(76cqw / var(--w), (100cqh - 4px) / var(--h));
   left: calc(50cqw - (var(--x) + var(--w) / 2) * var(--size));
   top: calc(2px - var(--y) * var(--size));
@@ -318,8 +269,8 @@ body:not([data-page="looks"]) header { display: none; }
   height: var(--size);
   max-width: none;
 }
-.top .slide img.fitted { --size: min(94cqw / var(--w), (100cqh - 12px) / var(--h)); top: calc(100cqh - 10px - (var(--y) + var(--h)) * var(--size)); }
-.shoes .slide img.fitted {
+:is(.top .slide, .piece.top) img.fitted { --size: min(94cqw / var(--w), (100cqh - var(--hem) - 2px) / var(--h)); top: calc(100cqh - var(--hem) - (var(--y) + var(--h)) * var(--size)); }
+:is(.shoes .slide, .piece.shoes) img.fitted {
   --size: min(46cqw / var(--w), (100cqh - 3px) / var(--h));
   left: calc(98cqw - (var(--x) + var(--w)) * var(--size));
   top: calc(100cqh - 1px - (var(--y) + var(--h)) * var(--size));
@@ -394,7 +345,12 @@ body:not([data-page="looks"]) header { display: none; }
   font-size: 1.125rem;
   font-weight: 600;
 }
+/* Rows of tabs scroll sideways when they don't all fit */
+.tabs { display: flex; gap: 1px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs .key { flex: 1 0 auto; padding: 0 13px; }
 .key-row { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px; overflow: hidden; border: 1px solid var(--bronze-dark); border-radius: 16px; background: var(--bronze-dark); }
+.key-row.with-end { grid-template-columns: minmax(0, 1fr) 49px; }
 .key-row .key { border: 0; }
 .lock { display: flex; align-items: center; justify-content: center; gap: 7px; }
 .lock span { overflow: hidden; text-overflow: ellipsis; }
@@ -417,17 +373,20 @@ body:not([data-page="looks"]) header { display: none; }
 #search::placeholder { color: rgb(38 18 12 / 68%); }
 #search-close { display: grid; place-items: center; width: 44px; height: 40px; padding: 0; border: 0; background: none; color: var(--pink); }
 #search-close:focus-visible { outline-color: var(--pink); }
-#wall { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; container-type: inline-size; scrollbar-width: thin; scrollbar-color: var(--bronze-dark) transparent; }
-#wall:focus { outline: 0; }
-#empty { max-width: 250px; margin: 30% auto 0; text-align: center; font-size: 1.0625rem; }
+.wall { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; container-type: inline-size; scrollbar-width: none; }
+.wall::-webkit-scrollbar { display: none; }
+.wall:focus { outline: 0; }
+.wall-empty { max-width: 250px; margin: 30% auto 0; text-align: center; font-size: 1.0625rem; }
 #grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: 1cqw;
   column-gap: 5cqw;
+  padding: 5cqw 5cqw 3cqw;
+}
+.plaster {
   min-height: 100%;
   margin: 0;
-  padding: 5cqw 5cqw 3cqw;
   list-style: none;
   /* Uneven plaster: soft light and dark patches that repeat every 700px */
   background:
@@ -472,6 +431,90 @@ body:not([data-page="looks"]) header { display: none; }
 .shelf { position: relative; display: block; height: 2.6cqw; border-radius: 2px; background: var(--bronze-metal); box-shadow: 0 4px 6px rgb(38 18 12 / 34%); }
 .caption { display: block; overflow: hidden; margin-top: 1.7cqw; padding: 0 2px; font-size: 0.875rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
 
+/* Speed dial: the chosen look on an aqua screen, above nine keys */
+.glass {
+  background:
+    linear-gradient(118deg, transparent 52%, rgb(255 255 255 / 38%) 52.2% 68%, transparent 68.2% 73%, rgb(255 255 255 / 26%) 73.2% 77%, transparent 77.2%),
+    radial-gradient(ellipse at 50% 42%, var(--aqua-light), var(--aqua) 55%, var(--aqua-deep) 105%);
+}
+.outfit { position: relative; display: block; height: 100%; aspect-ratio: 0.585; margin: 0 auto; }
+.piece { position: absolute; left: 0; right: 0; container-type: size; }
+#dial-screen { position: absolute; inset: 0; width: 100%; padding: 9px 0 10px; border: 0; background: none; }
+#dial-screen:focus-visible { outline-offset: -5px; border-radius: 18px; }
+#dial-empty { position: absolute; inset: 0; display: grid; place-content: center; max-width: 220px; margin: auto; text-align: center; }
+.screen-key {
+  position: absolute;
+  top: 9px;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 17px;
+  border: 1px solid var(--pink-light);
+  border-radius: 22px;
+  background: var(--pink-gloss);
+  color: var(--choc-dark);
+  font-weight: 500;
+  text-decoration: none;
+}
+#see-all { left: 10px; }
+#edit-look { right: 10px; }
+.dial { grid-template-columns: minmax(0, 1fr); padding-bottom: 12px; }
+#open-categories { font-size: 1.5rem; }
+#dial-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: clamp(56px, 10.4dvh, 88px); gap: 9px; }
+.dial-key {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--pink-light);
+  border-radius: 15px;
+  background: var(--pink-gloss);
+  color: var(--choc-dark);
+  text-align: left;
+  transition: scale 0.15s;
+}
+.dial-key:active { scale: 0.97; }
+.dial-key b { position: absolute; top: 6px; left: 11px; font: 400 1.4375rem/1.2 var(--masthead); }
+.dial-name { position: absolute; left: 11px; right: 8px; bottom: 6px; overflow: hidden; font-size: 0.875rem; font-weight: 500; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.dial-key:not(.vacant) .dial-name { left: 9px; right: 36px; }
+.dial-key .outfit { --hem: 2px; position: absolute; top: 5px; right: 4px; height: calc(100% - 10px); max-width: 44px; margin: 0; }
+.dial-key[aria-pressed="true"] { border-color: var(--aqua); background: var(--teal-gloss); color: #fff; }
+.dial-key.vacant { border: 1px dashed var(--bronze); background: rgb(38 18 12 / 35%); color: var(--pink); }
+.dial-key:focus-visible { outline-color: #fff; }
+
+/* All looks: tilted instant photos on the wall */
+#photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 5cqw 6cqw; padding: 6cqw 6cqw 8cqw; }
+.instant-photo {
+  display: block;
+  width: 100%;
+  padding: 2.4cqw 2.4cqw 2.6cqw;
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(160deg, #fff, var(--pink-light));
+  box-shadow: 0 1px 1px rgb(38 18 12 / 30%), 0 6px 12px rgb(38 18 12 / 32%);
+  text-align: center;
+  transform: translateY(var(--drop)) rotate(var(--tilt));
+  transition: scale 0.15s;
+}
+.instant-photo:active { scale: 0.98; }
+.photo-picture { --hem: 5px; display: block; height: 52cqw; padding: 1.5cqw 0; overflow: hidden; background: radial-gradient(ellipse at 50% 42%, var(--aqua-light), var(--aqua) 60%, var(--aqua-deep) 112%); box-shadow: inset 0 0 6px rgb(26 80 79 / 40%); }
+.instant-photo b, .instant-photo small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.instant-photo b { margin-top: 2cqw; font-weight: 600; line-height: 1.3; }
+.instant-photo small { font-size: 0.8125rem; line-height: 1.35; }
+.key.back { grid-column: 1 / -1; display: grid; place-items: center; border-radius: 24px; text-decoration: none; }
+
+/* The dialogs for looks */
+#look-preview { --hem: 5px; height: 170px; padding: 8px; border-radius: var(--radius); background: radial-gradient(ellipse, var(--aqua-light), var(--aqua)); }
+#choose-new { width: 100%; }
+#choose-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+.choice { --hem: 3px; display: grid; gap: 4px; min-width: 0; padding: 6px 4px; border: 1px solid var(--bronze); border-radius: var(--radius); background: linear-gradient(var(--aqua-light), var(--aqua)); }
+.choice .outfit { height: 104px; }
+.choice > span:last-child { overflow: hidden; font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
+#category-form { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; }
+#category-form .button { min-height: 44px; }
+#category-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+#category-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+
 /* Shorter phones, or a phone browser showing its own bars */
 @media (max-height: 760px) {
   :root { --tabs: calc(54px + env(safe-area-inset-bottom)); }
@@ -486,28 +529,8 @@ body:not([data-page="looks"]) header { display: none; }
   .display { padding: 0 8px; }
   .display svg { height: 13px; }
   .key { font-size: 0.9375rem; }
-  .controls { grid-template-columns: 1fr 100px 1fr; }
+  .controls:not(.dial) { grid-template-columns: 1fr 100px 1fr; }
   nav a { font-size: 0.9375rem; }
-}
-
-.heart { width: 22px; height: 22px; fill: #fff; stroke: var(--teal); stroke-width: 2; }
-.remove-look .heart { fill: var(--teal); }
-
-/* Saved looks */
-.look { position: relative; }
-.look .card { background: var(--pink-light); display: grid; gap: 6px; padding: 12px 12px 44px; }
-.look .card img, .look .card img.sticker { height: 104px; aspect-ratio: auto; object-fit: contain; background: none; }
-.remove-look {
-  position: absolute;
-  right: 4px;
-  bottom: 4px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
 }
 
 /* Dialogs */
@@ -571,7 +594,7 @@ progress { width: 100%; height: 14px; accent-color: var(--teal); }
 #tagging p { margin: 0; }
 #tag-message:empty { display: none; }
 .field { display: grid; gap: 8px; font-weight: 700; }
-.field input {
+.field input, #category-list input {
   width: 100%;
   min-height: 44px;
   padding: 8px 14px;
