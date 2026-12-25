@@ -27,26 +27,27 @@ let photoRequest = 0;
 
 /* ---------- Pages ---------- */
 
-const PAGES = { closet: "Emma's closet", mix: "Mix & match", looks: "Saved looks", "all-looks": "All looks", message: "New message" };
+const PAGES = { closet: "Emma's closet", mix: "Mix & match", looks: "Saved looks", "all-looks": "All looks", message: "Messages", settings: "Settings" };
 let page = "mix"; // the page that opens first
 
 // The page is in the address (#mix), so the phone's back button works.
 function showPage() {
   const asked = location.hash.slice(1);
   page = Object.hasOwn(PAGES, asked) ? asked : "mix";
-  if (page === "message") {
-    if (messagePiece()) renderMessage();
-    else page = "mix"; // it has gone, or the closet is still loading
+  if (page === "message") renderMessage();
+  if (page === "settings") {
+    $("backup-message").textContent = "";
+    drawDots($("settings-title"), "SETTINGS");
+    showLastBackup();
   }
   for (const name of Object.keys(PAGES)) $(`page-${name}`).hidden = name !== page;
-  for (const link of document.querySelectorAll("nav a")) {
-    if (link.hash === `#${{ "all-looks": "looks", message: "mix" }[page] ?? page}`) link.setAttribute("aria-current", "page");
+  for (const link of document.querySelectorAll("nav a, header a")) {
+    if (link.hash === `#${page === "all-looks" ? "looks" : page}`) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   document.body.dataset.page = page;
   document.title = PAGES[page];
-  scrollTo(0, 0);
-  document.body.scrollTop = 0; // on a laptop the phone shape scrolls, not the window
+  document.querySelector("main").scrollTop = 0; // it only scrolls on a phone held sideways
 }
 addEventListener("hashchange", showPage);
 
@@ -61,6 +62,7 @@ async function refresh() {
   render();
   renderMix();
   renderLooks();
+  showUnread();
 }
 
 let search = "";
@@ -371,17 +373,11 @@ $("add").addEventListener("click", () => openForm());
 
 /* ---------- Backup ---------- */
 
-$("open-settings").addEventListener("click", () => {
-  $("backup-message").textContent = "";
-  showLastBackup();
-  $("settings-dialog").showModal();
-});
-
 function showLastBackup() {
   const saved = localStorage.getItem(LAST_BACKUP_KEY);
-  $("last-backup").textContent = saved
-    ? `Last backup: ${new Date(saved).toLocaleDateString(undefined, { dateStyle: "long" })}`
-    : "No backup yet.";
+  const day = saved && dayOf(new Date(saved));
+  $("last-backup").textContent = !saved ? "Not saved yet" : day === todayIs() ? "Last saved today"
+    : `Last saved ${new Date(saved).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`;
 }
 
 $("save-backup").addEventListener("click", async () => {
@@ -554,7 +550,6 @@ document.addEventListener("DOMContentLoaded", () => {
   refresh().then(() => {
     if (location.hash === "#message") showPage(); // now that its piece is loaded
     checkMessages();
-    if (location.hash === "#message") showPage(); // the address changes before the page does
     renderCover();
   }, () => {
     location.hash = "closet";

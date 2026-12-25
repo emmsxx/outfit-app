@@ -6,7 +6,7 @@ const REST_AFTER = 7; // days before the same piece may write again
 const MESSAGE_KEY = "outfit-app-message";
 const MESSAGE_WIDTH = 21; // letters on a line
 
-// The newest message: { day, id, partner }, plus `sent`: the day each piece last wrote.
+// The newest message: { day, id, partner, unread }, plus `sent`: the day each piece last wrote.
 // It stays on this device and out of backups, because it is only a reminder.
 let message = null;
 try { message = JSON.parse(localStorage.getItem(MESSAGE_KEY)); } catch { /* start again */ }
@@ -79,12 +79,25 @@ function writeMessage(test = false) {
   const [piece] = items.filter((item) => test || (daysUnworn(item) >= MISSED_AFTER && rested(item)))
     .sort((a, b) => daysUnworn(b) - daysUnworn(a));
   if (!piece) return false;
-  message = { day: todayIs(), id: piece.id, partner: findPartner(piece)?.id ?? null, sent: { ...sent, [piece.id]: todayIs() } };
+  message = { day: todayIs(), id: piece.id, partner: findPartner(piece)?.id ?? null, unread: true, sent: { ...sent, [piece.id]: todayIs() } };
   // Forget pieces that have rested, so this list stays short.
   for (const [id, day] of Object.entries(message.sent)) if (daysSince(day) >= REST_AFTER) delete message.sent[id];
   if (test) message.test = true;
-  localStorage.setItem(MESSAGE_KEY, JSON.stringify(message));
+  storeMessage();
   return true;
+}
+
+function storeMessage() {
+  localStorage.setItem(MESSAGE_KEY, JSON.stringify(message));
+  showUnread();
+}
+
+// The count on the envelope, on every page.
+function showUnread() {
+  const unread = message?.unread && messagePiece() ? 1 : 0;
+  $("unread").hidden = !unread;
+  $("unread").textContent = unread;
+  $("open-messages").setAttribute("aria-label", unread ? `Messages, ${unread} new` : "Messages");
 }
 
 // Something to wear it with: from a saved look if there is one, or else a piece in the same style.
@@ -107,6 +120,15 @@ const isPlural = (item) => item.type === "shoes" || pieceName(item) === "bottom"
 
 function renderMessage() {
   const piece = messagePiece();
+  $("no-messages").hidden = Boolean(piece);
+  for (const part of ["message-piece", "message-panel", "answers"]) $(part).hidden = !piece;
+  drawDots($("message-title"), message?.unread && piece ? "1 NEW MESSAGE" : "MESSAGES");
+  showTime();
+  if (!piece) return; // none yet, or the closet is still loading
+  if (message.unread) {
+    message.unread = false;
+    storeMessage();
+  }
   const partner = items.find(({ id }) => id === message.partner);
   const weeks = Math.max(MISSED_AFTER / 7, Math.floor(daysUnworn(piece) / 7));
   const from = `FROM: YOUR ${nickname(piece)}`;
@@ -120,8 +142,6 @@ function renderMessage() {
   $("message-text").replaceChildren(...dotLines(text));
   $("message-words").textContent = `${from}. ${text}`;
   $("style-now").textContent = `Style ${isPlural(piece) ? "them" : "it"} now`;
-  drawDots($("message-title"), "1 NEW MESSAGE");
-  showTime();
 }
 
 function dotLines(text) {
@@ -151,9 +171,7 @@ function checkMessages() {
   // For trying it out on a computer: http://localhost:8000/?message shows one straight away.
   const test = ["localhost", "127.0.0.1"].includes(location.hostname) && location.search === "?message" && !checkMessages.tested;
   checkMessages.tested = true;
-  if (!writeMessage(test)) return;
-  render();
-  location.hash = "message";
+  if (writeMessage(test)) render(); // the MISS ME? sign
 }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) return;

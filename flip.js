@@ -5,6 +5,7 @@ const dayOf = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()
 const todayIs = () => dayOf(new Date());
 
 const FLIP_KEY = "outfit-app-flip"; // the last day it was opened, or "off"
+const UNDER_LID = "body > :is(header, main, nav)";
 const cover = document.getElementById("cover");
 let flipping = null; // the animations while the lid opens
 
@@ -12,8 +13,7 @@ function closePhone() {
   const last = localStorage.getItem(FLIP_KEY);
   if (last === "off" || last === todayIs()) return false;
   cover.hidden = false;
-  document.querySelector("main")?.setAttribute("inert", "");
-  document.querySelector("nav")?.setAttribute("inert", "");
+  for (const part of document.querySelectorAll(UNDER_LID)) part.inert = true;
   return true;
 }
 closePhone();
@@ -21,12 +21,12 @@ closePhone();
 // Fills in the outer display. The rest of the app has loaded by now.
 function renderCover() {
   if (cover.hidden) return;
-  closePhone(); // <main> and <nav> weren't there yet the first time
+  closePhone(); // the page underneath wasn't there yet the first time
   showCoverTime();
   // A different saved look each day, or else the outfit in Mix & match.
   const look = looks.length ? looks[Math.floor(Date.parse(todayIs()) / 864e5) % looks.length] : chosen;
   $("cover-screen").replaceChildren(...(piecesOf(look).length ? [createOutfit(look)] : []));
-  const news = page === "message"; // a new message waits under the lid
+  const news = message?.unread;
   $("cover-envelope").toggleAttribute("hidden", !news);
   drawDots($("cover-note"), news ? "1 NEW MESSAGE" : "WHAT TO WEAR?");
 }
@@ -57,7 +57,7 @@ async function openPhone(animate) {
   cover.classList.remove("opening");
   flipping?.forEach((animation) => animation.cancel());
   flipping = null;
-  document.querySelector("main").inert = document.querySelector("nav").inert = false;
+  for (const part of document.querySelectorAll(UNDER_LID)) part.inert = false;
 }
 
 document.getElementById("flip-open").addEventListener("click", () => openPhone(true));

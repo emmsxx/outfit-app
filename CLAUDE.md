@@ -26,32 +26,30 @@ no build step) that will be added to the owner's phone home screen. Photos are s
 
 ## Redesign plan (branch `y2k-redesign`)
 
-Mockups by letter: D (Mix & match), I (Closet), H (speed dial), J (all looks), G (new message), F (closed phone).
-**Build one number at a time, then explain how to test it and stop. When the owner says "next": commit, push and build the
-next one.** Skip anything already done. Keep all clothes and looks. Put new data in backups, keep old backups working, and test that.
+**Build ONE stage, explain how to test it, then stop. When the owner says "next": commit, push and start the next one.**
+Skip anything already done. Keep all clothes and looks. Put new data in backups, keep old backups working, and test that.
 
-- **D, Mix & match** (done): the outfit fills an arched window in a terracotta wall, pieces overlapping, arrows on the teal
-  shutters, then Shuffle, Undo, Save and locks. Display: WHAT TO WEAR? and LOOK 01.
+Done earlier: Mix & match (outfit in an arched window, arrows on teal shutters, Shuffle, Undo, Save, locks), the Closet (a plaster
+wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore this", and the closed phone that flips open
+(once a day, no Skip button: the owner removed it).
 
-1. **I, Closet** (done): a plaster wall with each piece in its own lit arch on a bronze shelf, two columns, different heights, no
-   cards. Display: MY CLOSET and the number of pieces. Only the wall scrolls. Below the hinge: type tabs, then Search, Add
-   piece and Settings (backup, restore and cut-out options). Pictures load while scrolling.
-2. **H, Speed dial** (done, with J): the first thing in Saved looks. Unlimited looks, each in one or more categories: Office, Casual, Going
-   out, plus their own. Layout: the chosen look on an aqua screen with See all (top left) and Edit (top right); below the
-   hinge, category tabs with +; then keys 1 to 9 per category (number in Anton, name like Dinner, small outfit; the chosen
-   key is teal; empty keys are dashed outlines saying Add look). Display: GOING OUT and 1 DINNER. Edit opens the look in
-   Mix & match. Deleting a category never deletes looks. **J** is the page See all opens: every look as a tilted instant
-   photo with its name and the date it was saved.
-3. **G, New message** (done): a "Wore this" button that saves the date. At most one message a day, inside the app, from a piece not worn
-   in 3 weeks. Layout: the piece large on the aqua screen, a dark dot-matrix panel over the lower part (FROM: YOUR HEELS in
-   aqua; MISS ME? YOU HAVEN'T WORN ME IN 3 WEEKS. I'D LOOK SO GOOD WITH YOUR JEANS. XOXO in pink), then "Style them now"
-   (teal; opens Mix & match with that piece locked) and "Not today" (pale pink). Display: 1 NEW MESSAGE and the time.
-   That piece also gets a small MISS ME? sign in the Closet.
-4. **F, Flip open** (built): the closed phone when the app starts. A chocolate lid with a teal camera lens; an outer display with the
-   time, day and date, a saved look on aqua, and an envelope with 1 NEW MESSAGE; EMMA'S CLOSET below it, a teal "Flip open"
-   button, the hinge, and a peek of the pink keypad. Flips open with a smooth animation, once a day, and can be
-   turned off. No Skip button: the owner removed it.
-5. **Tidy cut-outs**: an Adjust button with crop, an eraser, a restore brush, undo and zoom. Never change the original photo.
+- **A, new bars and Settings** (built): a top bar on every page: Messages envelope with a pink unread count, EMMA'S CLOSET, and
+  Settings on the right. A bottom bar of three glossy phone keys with icons: Closet, Mix & match, Saved looks; the current page is lit
+  teal. One Settings page (grouped cards on aqua: My phone, Messages, My clothes), not in the Closet. It shows only settings that
+  already work; add the others as they are built. The whole phone fits on screen, clear of the notch and home bar.
+- **B, daily messages**: one new message a day from a random piece, inside the app, also shown on the closed phone. No AI: about 100
+  short, funny, flirty lines with gaps for the piece's name. Only say things the app really knows. Favour pieces not worn lately and
+  avoid repeats. The envelope opens the Messages page: display MESSAGES and 1 NEW; on the aqua screen a list, newest first, each with
+  the piece in a small bronze arch and a bubble with its name and day. The newest is a dark dot-matrix bubble, the others pale. Below
+  the hinge: Wear it today (teal) and Not today (pale pink). Keep the last 30. Settings gets "Daily message, One from a random piece".
+- **C, night window**: from 5pm to 6am by the phone's own clock: the view through the Mix & match window becomes a dusk sky (deep teal
+  to rose) with a moon, small stars, hills, cypresses and a little lit house, and warm bulbs around the arch. Display: NIGHT OUT.
+  Clothes stay easy to see. An on/off setting ("Night window, Every evening from 5pm") and a preview button.
+- **D, cases and charms**: a page opened from "Case and charm, Change" in Settings. Display: MY PHONE and the case's name; the closed phone
+  large on aqua with its charm; below the hinge CASE (Cocoa, Leopard, Blush, Lagoon, Cherry) and CHARM (Butterfly, Pearls, Cherries,
+  Shell, None) as rounded swatches, the chosen one ringed teal. The case changes the closed phone and the phone body on every page
+  (`--body`). The charm hangs off the closed phone on a string of pearls and swings when it opens. Text stays readable on every case.
+- **E, cut-out eraser**: crop, eraser, restore brush, undo and zoom. Never change the original photo.
 
 ## Other rules
 
@@ -63,6 +61,8 @@ next one.** Skip anything already done. Keep all clothes and looks. Put new data
 - `index.html`: the page. `style.css`: the look (colours are variables at the top).
 - `db.js`: storage in the browser's IndexedDB. `app.js`: pages, closet and backup.
   `mix.js`: Mix & match. `looks.js`: Saved looks (speed dial, All looks, categories, saving a look).
+- The page never scrolls: `<body>` is exactly the screen (header, `<main>`, nav), and only lists inside the screens scroll. `<main>`
+  scrolls only on a phone held sideways. The phone's colour is `--body` on `<body>`.
 - An item is `{ id, photo, cutout, show, type, colour, style, season, name, description, worn, addedAt }`. `photo` is a shrunken
   JPEG data URL, `type` is top/bottom/shoes, `style` is casual/dressy. Items and backups from before
   milestone 4 have no `season` or `description`, and older ones have no `name` or `worn`, so always allow for that. Without a name, `automaticName()` is shown.
@@ -98,7 +98,8 @@ next one.** Skip anything already done. Keep all clothes and looks. Put new data
   under it. localStorage `outfit-app-flip` holds the last day it was opened, or "off" (Settings). A new message waits under the lid.
 - `messages.js`: `worn` is a sorted list of days ("2026-12-25", the phone's own time). "Wore this" is in Mix & match (all three pieces),
   a saved look and a piece's form; tapping it again takes today off. A piece writes after 21 days unworn (counted from the day it was
-  added if never worn), then rests for 7. Today's message is in localStorage, not in backups. The MISS ME? sign belongs to the piece that
+  added if never worn), then rests for 7. Today's message is in localStorage, not in backups. It never opens
+  by itself: `unread` puts the count on the envelope until its page is opened. The MISS ME? sign belongs to the piece that
   wrote last, until it is worn. To try it: http://localhost:8000/?message shows a message straight away (only works on a computer).
 - A look is `{ id, top, bottom, shoes, name, categories, addedAt }`: top/bottom/shoes are item ids, `categories` are category ids,
   and `id` is the three item ids joined, so the same outfit can't be saved twice. Changing its pieces therefore changes its id:

@@ -36,10 +36,15 @@
   </section>
   <script src="flip.js"></script>
 
+  <header>
+    <a href="#message" id="open-messages" class="bar-key" aria-label="Messages"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17v12.5h-17zM3.5 6.5l8.5 7 8.5-7"/></svg><b id="unread" hidden></b></a>
+    <h1>Emma's closet</h1>
+    <a href="#settings" id="open-settings" class="bar-key" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M18.5 8H20M4 16h1.5M11 16h9"/><circle cx="15.8" cy="8" r="2.6"/><circle cx="8.2" cy="16" r="2.6"/></svg></a>
+  </header>
+
   <main>
     <!-- The same phone, with the closet as a wall of lit arches on its screen -->
     <section id="page-closet" class="phone-page" aria-label="Closet" hidden>
-      <p class="nameplate">Emma's closet</p>
       <div class="display"><svg id="closet-title" role="img"></svg><svg id="closet-count" role="img"></svg></div>
       <div class="bezel">
         <div class="screen wall-screen">
@@ -54,23 +59,21 @@
         </div>
       </div>
       <i class="hinge"></i>
-      <div class="controls">
+      <div class="controls closet">
         <div id="filters" class="key-row" role="group" aria-label="Show">
           <button type="button" class="key" data-filter="all" aria-pressed="true">All</button>
           <button type="button" class="key" data-filter="top" aria-pressed="false">Tops</button>
           <button type="button" class="key" data-filter="bottom" aria-pressed="false">Bottoms</button>
           <button type="button" class="key" data-filter="shoes" aria-pressed="false">Shoes</button>
         </div>
-        <button type="button" id="open-search" class="key left" aria-expanded="false" aria-controls="search-bar">Search</button>
-        <button type="button" id="add" class="key big">Add piece</button>
-        <button type="button" id="open-settings" class="key right">Settings</button>
+        <button type="button" id="open-search" class="key round" aria-expanded="false" aria-controls="search-bar">Search</button>
+        <button type="button" id="add" class="key round teal">Add piece</button>
       </div>
       <p id="closet-status" class="sr-only" role="status"></p>
     </section>
 
     <!-- A flip phone: the page itself is the phone, with the outfit in an arched window on its screen -->
     <section id="page-mix" class="phone-page" aria-label="Mix &amp; match">
-      <p class="nameplate">Emma's closet</p>
       <div class="display"><svg id="display-left" role="img"></svg><svg id="display-right" role="img"></svg></div>
       <div class="bezel">
         <div class="screen">
@@ -94,19 +97,19 @@
           <button type="button" class="key lock" data-lock="bottom" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM12 14.500v2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Bottom</span></button>
           <button type="button" class="key lock" data-lock="shoes" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM12 14.500v2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Shoes</span></button>
         </div>
-        <button type="button" id="wore-outfit" class="key wide" aria-pressed="false">Wore this</button>
+        <button type="button" id="wore-outfit" class="key round wide" aria-pressed="false">Wore this</button>
       </div>
       <p id="mix-status" class="sr-only" role="status"></p>
     </section>
 
     <!-- A message from a piece that hasn't been worn for a while -->
-    <section id="page-message" class="phone-page" aria-label="New message" hidden>
-      <p class="nameplate">Emma's closet</p>
+    <section id="page-message" class="phone-page" aria-label="Messages" hidden>
       <div class="display"><svg id="message-title" role="img"></svg><svg id="message-time" role="img"></svg></div>
       <div class="bezel">
         <div class="screen glass message">
+          <p id="no-messages" class="screen-note" hidden>No messages yet. Your clothes will write when they miss you.</p>
           <div id="message-piece"></div>
-          <div class="message-panel">
+          <div id="message-panel" class="message-panel">
             <p id="message-words" class="sr-only"></p>
             <div id="message-from" aria-hidden="true"></div>
             <div id="message-text" aria-hidden="true"></div>
@@ -114,20 +117,40 @@
         </div>
       </div>
       <i class="hinge"></i>
-      <div class="controls answers">
+      <div id="answers" class="controls answers">
         <button type="button" id="style-now" class="key big">Style them now</button>
         <button type="button" id="not-today" class="key">Not today</button>
       </div>
     </section>
 
+    <section id="page-settings" class="phone-page" aria-label="Settings" hidden>
+      <div class="display"><svg id="settings-title" role="img"></svg></div>
+      <div class="bezel">
+        <div class="screen glass settings">
+          <h2>My phone</h2>
+          <div class="settings-card">
+            <label><span id="flip-label">Flip open</span><small>Closed phone, first time each day</small><input type="checkbox" id="flip-on" role="switch" aria-labelledby="flip-label"></label>
+          </div>
+          <h2>My clothes</h2>
+          <div class="settings-card">
+            <div><span>Back up</span><small id="last-backup"></small><button type="button" id="save-backup" class="button quiet">Back up</button></div>
+            <div><span>Restore</span><small>From a backup file</small><button type="button" id="restore-backup" class="button quiet">Restore</button></div>
+            <div><span>Cut-outs</span><small>Turn your photos into stickers</small><button type="button" id="open-cutouts" class="button quiet">Open</button></div>
+          </div>
+          <input type="file" id="restore-input" accept=".json,application/json" hidden>
+          <p id="backup-message" role="status"></p>
+          <p class="muted">Your closet and looks live only on this device. Back up now and then, and keep the file somewhere safe.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- Speed dial: the chosen look on the screen, and nine keys for each category -->
     <section id="page-looks" class="phone-page" aria-label="Saved looks" hidden>
-      <p class="nameplate">Emma's closet</p>
       <div class="display"><svg id="dial-title" role="img"></svg><svg id="dial-look" role="img"></svg></div>
       <div class="bezel">
         <div class="screen glass">
           <button type="button" id="dial-screen" hidden></button>
-          <p id="dial-empty" hidden></p>
+          <p id="dial-empty" class="screen-note" hidden></p>
           <a href="#all-looks" id="see-all" class="screen-key">See all</a>
           <button type="button" id="edit-look" class="screen-key">Edit</button>
         </div>
@@ -144,7 +167,6 @@
 
     <!-- Every look, as instant photos -->
     <section id="page-all-looks" class="phone-page" aria-label="All looks" hidden>
-      <p class="nameplate">Emma's closet</p>
       <div class="display"><svg id="photos-title" role="img"></svg><svg id="photos-count" role="img"></svg></div>
       <div class="bezel">
         <div class="screen wall-screen">
@@ -157,15 +179,15 @@
       <i class="hinge"></i>
       <div class="controls">
         <div class="key-row"><div id="photo-tabs" class="tabs" role="group" aria-label="Show"></div></div>
-        <a href="#looks" class="key back">Speed dial</a>
+        <a href="#looks" class="key round back">Speed dial</a>
       </div>
     </section>
   </main>
 
   <nav aria-label="Pages">
-    <a href="#mix">Mix &amp; match</a>
-    <a href="#closet">Closet</a>
-    <a href="#looks">Saved looks</a>
+    <a href="#closet"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 7a2.5 2.5 0 1 1 3.400 2.3c-.6.3-.9.7-.9 1.3V11.5l8.600 5.200c1 .6.6 2.3-.7 2.3H4.100c-1.3 0-1.700-1.700-.7-2.3L12 11.5"/></svg><span>Closet</span></a>
+    <a href="#mix"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4 3 7l2 4.5 2.5-1V20h9v-9.5l2.5 1L21 7l-5.5-3a3.5 3.5 0 0 1-7 0Z"/></svg><span>Mix &amp; match</span></a>
+    <a href="#looks"><svg class="icon solid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2.3"/><circle cx="12" cy="5" r="2.3"/><circle cx="19" cy="5" r="2.3"/><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/><circle cx="5" cy="19" r="2.3"/><circle cx="12" cy="19" r="2.3"/><circle cx="19" cy="19" r="2.3"/></svg><span>Saved looks</span></a>
   </nav>
   <p id="toast" role="status"></p>
 
@@ -367,27 +389,6 @@
         <button type="submit" class="button primary">Continue</button>
       </div>
     </form>
-  </dialog>
-
-  <dialog id="settings-dialog" aria-labelledby="settings-title">
-    <h2 id="settings-title">Settings</h2>
-    <p>Your closet and saved looks live only in this browser. Save a backup file now and then, and keep it somewhere safe.</p>
-    <p id="last-backup" class="muted"></p>
-    <div class="stack">
-      <button type="button" id="save-backup" class="button primary">Save a backup</button>
-      <button type="button" id="restore-backup" class="button quiet">Restore from a backup</button>
-      <input type="file" id="restore-input" accept=".json,application/json" hidden>
-    </div>
-    <p class="muted">Restoring adds the backed-up pieces and looks. It never removes any.</p>
-    <p id="backup-message" role="status"></p>
-    <hr>
-    <div class="stack">
-      <button type="button" id="open-cutouts" class="button quiet">Cut-out options</button>
-    </div>
-    <label class="switch"><input type="checkbox" id="flip-on"> Start with the closed phone, once a day</label>
-    <div class="actions">
-      <button type="button" class="button quiet" data-close>Close</button>
-    </div>
   </dialog>
 
   <script src="db.js"></script>
