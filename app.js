@@ -1,5 +1,6 @@
 const TYPES = { top: "Top", bottom: "Bottom", shoes: "Shoes" };
-const STYLES = { casual: "Casual", dressy: "Dressy" };
+const OCCASIONS = { office: "Office", casual: "Casual", "going-out": "Going out" }; // plus the categories in Saved looks
+const OLD_STYLES = { casual: "casual", dressy: "going-out" }; // what Style became
 const SEASONS = ["all year", "spring", "summer", "autumn", "winter"];
 const DESCRIPTION_MAX = 120;
 const PIECE_NAME_MAX = 40;
@@ -9,6 +10,9 @@ const COLOURS = {
   grey: "#a9a9ae", black: "#2b2a2e", red: "#c94f55", burgundy: "#74223a", pink: "#f0b3c4",
   orange: "#eda46c", yellow: "#f3d97c", green: "#8fb58c", blue: "#8db4dc",
   navy: "#34466b", purple: "#ab91cc",
+  teal: "#2f8584", khaki: "#8a8455", "hot pink": "#e5408f",
+  gold: "linear-gradient(135deg, #a87b22, #f6e3a1 45%, #c79a3a 60%, #a87b22)",
+  silver: "linear-gradient(135deg, #8d9097, #f7f8fa 45%, #b4b7be 60%, #8d9097)",
   multicolour: "conic-gradient(#f0b3c4, #f3d97c, #8fb58c, #8db4dc, #ab91cc, #f0b3c4)",
 };
 const PHOTO_MAX_SIDE = 1000;
@@ -23,6 +27,7 @@ let filter = "all";
 let editing = null; // the item being edited, or null when adding
 let photo = null; // the original photo in the form
 let cutout = null; // its cut-out sticker, if it has one
+let draft = null; // the waiting photo in the form when adding several (several.js): { id, photo, number, total }
 let cutoutMask = null; // which parts of the photo the cut-out keeps (adjust.js)
 let photoRequest = 0;
 
@@ -59,13 +64,39 @@ addEventListener("hashchange", showPage);
 async function refresh() {
   const newestFirst = (a, b) => b.addedAt - a.addedAt;
   const saved = await db.load();
-  items = saved.items.sort(newestFirst);
+  items = saved.items.map(upgradeItem).sort(newestFirst);
   looks = saved.looks.map((look) => ({ name: "", categories: [], ...look })).sort(newestFirst); // older looks had neither
   categories = saved.categories.sort((a, b) => a.order - b.order);
   render();
   renderMix();
   renderLooks();
   showUnread();
+  showCarryOn();
+}
+
+// Pieces from before had one colour, one season and a style. They are read as the new kind here, and stored that way
+// the next time they are saved.
+function upgradeItem({ colour, style, season, ...item }) {
+  return {
+    ...item,
+    colours: item.colours ?? (colour ? [colour] : []),
+    seasons: item.seasons ?? [season ?? "all year"],
+    occasions: item.occasions ?? (style ? [OLD_STYLES[style]] : []),
+  };
+}
+
+/* Occasions are the three above and the categories in Saved looks, by id. A category can be renamed, or deleted and
+   made again with the same name, so always go through these. */
+function occasionList() {
+  const own = categories.map(({ id, name }) => ({ id, name }));
+  const missing = Object.entries(OCCASIONS).map(([id, name]) => ({ id, name }))
+    .filter(({ id, name }) => !own.some((other) => other.id === id || other.name.toLowerCase() === name.toLowerCase()));
+  return [...missing, ...own];
+}
+function occasionsOf(item) {
+  const list = occasionList();
+  return list.filter(({ id, name }) => item.occasions.some((chosen) =>
+    chosen === id || (!list.some((other) => other.id === chosen) && OCCASIONS[chosen]?.toLowerCase() === name.toLowerCase())));
 }
 
 let search = "";
@@ -88,10 +119,10 @@ function render() {
   return count;
 }
 
-// Every word has to be found somewhere: "black dressy top" or "summer skirt".
+// Every word has to be found somewhere: "black office top" or "summer skirt".
 function matches(item, words) {
   if (!words.length) return true;
-  const text = [item.name, automaticName(item), item.description, item.colour, TYPES[item.type], PLURALS[item.type], item.style, item.season ?? "all year"]
+  const text = [item.name, automaticName(item), item.description, ...item.colours, TYPES[item.type], PLURALS[item.type], ...item.seasons, ...occasionsOf(item).map(({ name }) => name)]
     .join(" ").toLowerCase();
   return words.every((word) => text.includes(word));
 }
@@ -144,6 +175,18 @@ function createPicture(item) {
   return image;
 }
 
+// Small dots with a piece's colours, the main one first.
+function createTints(colours) {
+  const tints = document.createElement("span");
+  tints.className = "tints";
+  for (const colour of colours) {
+    const dot = document.createElement("i");
+    dot.style.background = COLOURS[colour];
+    tints.append(dot);
+  }
+  return tints;
+}
+
 function createNiche(item) {
   const arch = document.createElement("span");
   arch.className = "arch";
@@ -152,12 +195,12 @@ function createNiche(item) {
   shelf.className = "shelf";
   const caption = document.createElement("span");
   caption.className = "caption";
-  caption.textContent = item.name || automaticName(item);
+  caption.append(createTints(item.colours), item.name || automaticName(item));
 
   const button = document.createElement("button");
   button.type = "button";
   button.className = "niche";
-  button.setAttribute("aria-label", `Edit ${item.name || item.description || `${automaticName(item)}, ${item.style}`}`);
+  button.setAttribute("aria-label", `Edit ${item.name || item.description || automaticName(item)}, ${item.colours.join(" and ") || "no colour yet"}`);
   button.append(arch, shelf, caption);
   if (missesYou(item)) {
     const sign = document.createElement("span");
@@ -222,8 +265,7 @@ $("search").addEventListener("keydown", (event) => {
 
 for (const [name, background] of Object.entries(COLOURS)) {
   const input = document.createElement("input");
-  input.type = "radio";
-  input.name = "colour";
+  input.type = "checkbox";
   input.value = name;
   input.setAttribute("aria-label", name);
   const swatch = document.createElement("span");
@@ -234,26 +276,118 @@ for (const [name, background] of Object.entries(COLOURS)) {
   $("colours").append(label);
 }
 
-function openForm(item = null) {
+let pickedColours = []; // in the order they were picked: the first is the main colour
+let coloursByHand = false; // suggestions never replace colours someone chose
+
+function setColours(colours, byHand) {
+  pickedColours = [...colours];
+  coloursByHand = byHand;
+  $("colour-note").textContent = "";
+  showColours();
+}
+
+function showColours() {
+  for (const input of $("colours").querySelectorAll("input")) input.checked = pickedColours.includes(input.value);
+  $("colour-name").textContent = pickedColours.join(", ");
+  $("main-colour").hidden = pickedColours.length < 2;
+  $("main-colours").replaceChildren(...pickedColours.map((colour, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.append(createTints([colour]), colour);
+    button.setAttribute("aria-pressed", index === 0);
+    button.addEventListener("click", () => {
+      setColours([colour, ...pickedColours.filter((other) => other !== colour)], true);
+      $("main-colours").firstChild.focus();
+    });
+    return button;
+  }));
+}
+
+$("colours").addEventListener("change", ({ target }) => {
+  setColours(target.checked ? [...pickedColours, target.value] : pickedColours.filter((colour) => colour !== target.value), true);
+});
+
+async function suggestColours() {
+  const piece = { photo, cutout, mask: cutoutMask };
+  let colours = [];
+  try {
+    colours = await findColours(piece);
+  } catch (error) {
+    console.warn("No colours found", error);
+  }
+  if (piece.cutout !== cutout || piece.photo !== photo || coloursByHand) return;
+  setColours(colours, false);
+  $("colour-note").textContent = colours.length ? "Suggested from the cut-out. Tap to change them." : "";
+}
+$("suggest-colours").addEventListener("click", () => {
+  coloursByHand = false;
+  suggestColours();
+});
+
+/* All year clears the other seasons, and a season clears All year. */
+const seasonInputs = [...document.getElementsByName("season")];
+function setSeasons(seasons) {
+  for (const input of seasonInputs) input.checked = seasons.includes(input.value);
+  if (!seasonInputs.some((input) => input.checked)) seasonInputs[0].checked = true; // all year
+}
+const pickedSeasons = () => seasonInputs.filter((input) => input.checked).map((input) => input.value);
+$("seasons").addEventListener("change", ({ target }) => {
+  setSeasons(target.value === "all year" ? ["all year"] : pickedSeasons().filter((season) => season !== "all year"));
+});
+
+function setOccasions(ids) {
+  $("occasions").replaceChildren(...occasionList().map(({ id, name }) => {
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.name = "occasion";
+    input.value = id;
+    input.checked = ids.includes(id);
+    const text = document.createElement("span");
+    text.textContent = name;
+    const label = document.createElement("label");
+    label.append(input, text);
+    return label;
+  }));
+}
+const pickedOccasions = () => [...$("occasions").querySelectorAll("input:checked")].map((input) => input.value);
+
+// What is chosen under More details, so it can stay closed.
+function showDetails() {
+  const names = occasionList().filter(({ id }) => pickedOccasions().includes(id)).map(({ name }) => name);
+  $("more-summary").textContent = [form.elements.name.value.trim(), ...pickedSeasons().map(capital), ...names].filter(Boolean).join(", ");
+}
+$("more-details").addEventListener("input", showDetails);
+$("more-details").addEventListener("change", showDetails);
+
+// waiting: the photo to add when going through several.
+function openForm(item = null, waiting = null) {
   editing = item;
+  draft = waiting;
   photoRequest++; // ignore any photo still loading from last time
   form.reset();
-  for (const name of ["type", "colour", "style"]) {
-    if (item) form.elements[name].value = item[name];
-  }
-  // Older pieces have no name, season or description.
-  form.elements.name.value = item?.name ?? "";
-  form.elements.season.value = item?.season ?? "all year";
+  if (item) form.elements.type.value = item.type;
+  setColours(item?.colours ?? [], Boolean(item?.colours.length));
+  setSeasons(item?.seasons ?? ["all year"]);
+  setOccasions(item ? occasionsOf(item).map(({ id }) => id) : []);
+  form.elements.name.value = item?.name ?? ""; // older pieces have no name or description
   form.elements.description.value = item?.description ?? "";
+  $("more-details").open = false;
+  showDetails();
   $("item-title").textContent = item ? "Edit piece" : "Add a piece";
+  $("photo-count").textContent = waiting ? `${waiting.number} of ${waiting.total}` : "";
+  $("save-item").textContent = waiting && waiting.number < waiting.total ? "Save and next" : "Save";
+  $("skip-photo").hidden = !waiting;
+  $("cancel-item").textContent = waiting ? "Later" : "Cancel";
+  $("photo-input").multiple = !item && !waiting;
   $("delete-item").hidden = $("worn-row").hidden = !item;
   updateWorn();
   $("save-item").disabled = false;
   $("form-error").textContent = "";
-  showColourName();
-  showPhoto(item?.photo ?? null, item?.cutout ?? null, item?.show, item?.mask);
-  $("item-dialog").showModal();
-  $("item-dialog").scrollTop = 0;
+  showPhoto(item?.photo ?? waiting?.photo ?? null, item?.cutout ?? null, item?.show, item?.mask);
+  if ($("item-dialog").open) $("item-title").focus(); // the next of several
+  else $("item-dialog").showModal();
+  $("item-scroll").scrollTop = 0;
+  if (waiting) warnSamePhoto();
 }
 
 function showPhoto(dataUrl, sticker = null, show = "cutout", mask = null) {
@@ -267,7 +401,14 @@ function showPhoto(dataUrl, sticker = null, show = "cutout", mask = null) {
   $("make-cutout").textContent = sticker ? "Redo the cut-out" : "Make a cut-out";
   form.elements.show.value = sticker ? show : "original";
   showChosenPicture();
-  $("photo-hint").textContent = dataUrl ? "Change photo" : "Choose or take a photo";
+  $("photo-hint").textContent = dataUrl ? "Change photo" : "Choose or take photos";
+  $("photo-tip").hidden = Boolean(dataUrl);
+  $("same-photo").hidden = true;
+  $("suggest-colours").hidden = !sticker;
+  if (!coloursByHand) {
+    if (sticker) suggestColours();
+    else setColours([], false);
+  }
   resetTagging();
 }
 
@@ -275,11 +416,6 @@ function showChosenPicture() {
   if (photo) $("photo-preview").src = form.elements.show.value === "cutout" ? cutout : photo;
 }
 $("show-choice").addEventListener("change", showChosenPicture);
-
-function showColourName() {
-  $("colour-name").textContent = form.elements.colour.value;
-}
-$("colours").addEventListener("change", showColourName);
 
 // Shrinks the photo so the closet stays quick and backups stay small.
 async function shrinkPhoto(file, maxSide = PHOTO_MAX_SIDE, quality = 0.82) {
@@ -303,8 +439,10 @@ async function shrinkPhoto(file, maxSide = PHOTO_MAX_SIDE, quality = 0.82) {
 }
 
 $("photo-input").addEventListener("change", async (event) => {
-  const file = event.target.files[0];
+  const files = [...event.target.files];
   event.target.value = ""; // lets the same photo be picked again
+  if (files.length > 1) return addSeveral(files);
+  const [file] = files;
   if (!file) return;
   const request = ++photoRequest;
   $("form-error").textContent = "";
@@ -312,7 +450,11 @@ $("photo-input").addEventListener("change", async (event) => {
   $("save-item").disabled = true;
   try {
     const dataUrl = await shrinkPhoto(file);
-    if (request === photoRequest) showPhoto(dataUrl);
+    if (request === photoRequest) {
+      showPhoto(dataUrl);
+      warnSamePhoto();
+      if (draft) joinLine(draft.id);
+    }
   } catch {
     if (request === photoRequest) {
       showPhoto(photo, cutout, form.elements.show.value, cutoutMask);
@@ -323,14 +465,18 @@ $("photo-input").addEventListener("change", async (event) => {
   }
 });
 
-form.addEventListener("submit", async (event) => {
+let savingItem = Promise.resolve(); // the save in progress, if any
+
+form.addEventListener("submit", (event) => {
   event.preventDefault();
-  const { type, colour, style, season, name, description, show } = Object.fromEntries(new FormData(form));
-  const missing = [
-    !photo && "a photo", !type && "a type", !colour && "a colour", !style && "a style",
-  ].filter(Boolean);
+  if (!$("save-item").disabled) savingItem = saveItem(); // Enter can submit too
+});
+
+async function saveItem() {
+  const { type, name, description, show } = Object.fromEntries(new FormData(form));
+  const missing = [!photo && "a photo", !type && "a type"].filter(Boolean);
   if (missing.length) {
-    $("form-error").textContent = `Please add ${missing.join(", ")}.`;
+    $("form-error").textContent = `Please add ${missing.join(" and ")}.`;
     return;
   }
   if (editing && editing.type !== type && looksUsing(editing.id).length) {
@@ -339,8 +485,9 @@ form.addEventListener("submit", async (event) => {
   }
 
   const item = {
-    id: editing?.id ?? `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
-    photo, cutout, mask: cutoutMask, show, type, colour, style, season,
+    id: editing?.id ?? draft?.id ?? `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+    photo, cutout, mask: cutoutMask, show, type,
+    colours: pickedColours, seasons: pickedSeasons(), occasions: pickedOccasions(),
     name: name.trim(),
     description: description.trim(),
     worn: editing?.worn ?? [],
@@ -351,15 +498,19 @@ form.addEventListener("submit", async (event) => {
   try {
     await db.save({ items: [item] });
     navigator.storage?.persist?.(); // ask the browser not to clear the closet
+    if (draft) await extra.remove("waiting", [draft.id]).catch(() => {}); // it is in the closet now, so waitingIds() drops it anyway
     await refresh();
-    $("item-dialog").close();
-    toast("Saved");
+    if (draft) await openNext();
+    else {
+      $("item-dialog").close();
+      toast("Saved");
+    }
   } catch (error) {
     $("form-error").textContent = storageMessage(error);
   } finally {
     $("save-item").disabled = false;
   }
-});
+}
 
 $("delete-item").addEventListener("click", async () => {
   const used = looksUsing(editing.id);
@@ -392,7 +543,7 @@ $("save-backup").addEventListener("click", async () => {
     return;
   }
   const exportedAt = new Date().toISOString();
-  const text = JSON.stringify({ app: "outfit-app", version: 3, exportedAt, items, looks, categories, messages, settings: { ...allSwitches(), ...myPhone() } });
+  const text = JSON.stringify({ app: "outfit-app", version: 4, exportedAt, items, looks, categories, messages, settings: { ...allSwitches(), ...myPhone() } });
   const file = new File([text], `closet-backup-${exportedAt.slice(0, 10)}.json`, { type: "application/json" });
   try {
     // Phones that support it get the share sheet (Files, Drive…); everything else downloads.
@@ -451,7 +602,7 @@ $("restore-input").addEventListener("change", async (event) => {
 
 function readBackup(text) {
   const backup = JSON.parse(text);
-  if (backup.app !== "outfit-app" || ![1, 2, 3].includes(backup.version) || !backup.items.every(isValidItem)) {
+  if (backup.app !== "outfit-app" || ![1, 2, 3, 4].includes(backup.version) || !backup.items.every(isValidItem)) {
     throw new Error("Not a closet backup");
   }
   const backupLooks = backup.version === 1 ? [] : backup.looks; // version 1 had no looks
@@ -462,8 +613,8 @@ function readBackup(text) {
   const backupMessages = backup.messages ?? []; // added later
   if (!backupMessages.every(isValidMessage)) throw new Error("Broken message");
   return {
-    items: backup.items.map(({ id, photo, type, colour, style, addedAt, name, worn = [], fit, season = "all year", description = "", cutout = null, mask = null, show = "original" }) =>
-      ({ id, photo, cutout, mask, show, type, colour, style, season, name: name?.slice(0, PIECE_NAME_MAX), description: description.slice(0, DESCRIPTION_MAX), worn, fit, addedAt })),
+    items: backup.items.map(({ id, photo, type, colour, style, season, colours, seasons, occasions, addedAt, name, worn = [], fit, description = "", cutout = null, mask = null, show = "original" }) =>
+      ({ id, photo, cutout, mask, show, type, ...(colours ? { colours, seasons, occasions } : { colour, style, season }), name: name?.slice(0, PIECE_NAME_MAX), description: description.slice(0, DESCRIPTION_MAX), worn, fit, addedAt })),
     looks: backupLooks.map(({ top, bottom, shoes, addedAt, name = "", categories: groups = [] }) =>
       ({ id: lookId({ top, bottom, shoes }), top, bottom, shoes, name: name.slice(0, NAME_MAX), categories: groups, addedAt })),
     categories: backupCategories.map(({ id, name, order, keys }) => ({ id, name: name.slice(0, NAME_MAX), order, keys: keys.slice(0, 9) })),
@@ -503,11 +654,20 @@ function mergeBackup(restored) {
     }
     return { id: newIds[category.id], name: category.name, order: own?.order ?? ++order, keys };
   });
+  // Older backups know one colour, season and style. When a piece here still has those, it may have more by now: keep them.
+  const withTags = (item, own) => {
+    const known = upgradeItem(item);
+    if (item.colours) return { ...known, occasions: [...new Set(item.occasions.map((id) => newIds[id] ?? id))] };
+    for (const tag of ["colours", "seasons", "occasions"]) {
+      if (own && known[tag].every((value) => own[tag].includes(value))) known[tag] = own[tag];
+    }
+    return known;
+  };
   return {
     // Older backups have no names, days worn or fits, and must not wipe the ones here.
     items: restored.items.map((item) => {
       const own = items.find(({ id }) => id === item.id);
-      return { ...item, name: item.name ?? own?.name ?? "", fit: item.fit !== undefined ? item.fit : own?.fit ?? null, worn: [...new Set([...item.worn, ...(own?.worn ?? [])])].sort() };
+      return { ...withTags(item, own), name: item.name ?? own?.name ?? "", fit: item.fit !== undefined ? item.fit : own?.fit ?? null, worn: [...new Set([...item.worn, ...(own?.worn ?? [])])].sort() };
     }),
     looks: restored.looks.map((look) => {
       const own = findLook(look.id);
@@ -521,16 +681,22 @@ function mergeBackup(restored) {
 const isValidFit = ({ x, y, size }) => [x, y].every((move) => Number.isFinite(move) && Math.abs(move) < 20)
   && size >= FIT_SIZES[0] && size <= FIT_SIZES[1];
 
+const hasTags = ({ colours, seasons, occasions }) => [colours, seasons, occasions].every(Array.isArray)
+  && colours.every((colour) => Object.hasOwn(COLOURS, colour))
+  && seasons.length > 0 && seasons.every((season) => SEASONS.includes(season))
+  && occasions.every((id) => typeof id === "string");
+// Backups up to version 3. The season came in milestone 4.
+const hasOldTags = ({ colour, style, season }) => Object.hasOwn(COLOURS, colour) && Object.hasOwn(OLD_STYLES, style)
+  && (season === undefined || SEASONS.includes(season));
+
 function isValidItem(item) {
   return typeof item.id === "string"
     && typeof item.photo === "string" && item.photo.startsWith("data:image/")
     && Object.hasOwn(TYPES, item.type)
-    && Object.hasOwn(COLOURS, item.colour)
-    && Object.hasOwn(STYLES, item.style)
+    && (item.colours === undefined ? hasOldTags(item) : hasTags(item))
     && (!item.cutout || (typeof item.cutout === "string" && item.cutout.startsWith("data:image/")))
     && (!item.mask || (typeof item.mask === "string" && item.mask.startsWith("data:image/")))
     && (item.show === undefined || ["cutout", "original"].includes(item.show))
-    && (item.season === undefined || SEASONS.includes(item.season)) // added in milestone 4
     && (item.name === undefined || typeof item.name === "string")
     && (item.worn === undefined || (Array.isArray(item.worn) && item.worn.every(isDay)))
     && (item.fit === undefined || item.fit === null || isValidFit(item.fit))

@@ -81,15 +81,18 @@ const toBlob = async (dataUrl) => (await fetch(dataUrl)).blob();
 function areValidTags(tags) {
   return Object.hasOwn(TYPES, tags?.type)
     && Object.hasOwn(COLOURS, tags.colour)
-    && Object.hasOwn(STYLES, tags.style)
+    && Object.hasOwn(OLD_STYLES, tags.style)
     && SEASONS.includes(tags.season)
     && typeof tags.description === "string";
 }
 
 function fillTags(tags) {
-  for (const name of ["type", "colour", "style", "season"]) form.elements[name].value = tags[name];
+  form.elements.type.value = tags.type;
+  setColours([tags.colour], true);
+  setSeasons([tags.season]);
+  setOccasions([OLD_STYLES[tags.style]]);
   form.elements.description.value = tags.description.slice(0, DESCRIPTION_MAX);
-  showColourName();
+  showDetails();
   $("form-error").textContent = "";
 }
 

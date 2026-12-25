@@ -84,7 +84,7 @@ function findPartner(piece) {
   const type = piece.type === "bottom" ? "top" : "bottom";
   const look = looksUsing(piece.id)[0];
   const others = items.filter((item) => item.type === type);
-  return others.find(({ id }) => id === look?.[type]) ?? others.find(({ style }) => style === piece.style) ?? others[0];
+  return others.find(({ id }) => id === look?.[type]) ?? others.find(({ occasions }) => occasions.some((id) => piece.occasions.includes(id))) ?? others[0];
 }
 
 // Words that can be drawn in dots, or nothing if they can't or are too long.
@@ -98,7 +98,7 @@ function nickname(item) {
   const name = drawable(item.name).replace(/^(my|the) /i, "");
   if (name) return name;
   const word = pieceName(item);
-  return word !== item.type ? word : `${item.colour} ${word === "bottom" ? "bottoms" : word}`;
+  return word !== item.type ? word : [item.colours[0], word === "bottom" ? "bottoms" : word].filter(Boolean).join(" ");
 }
 
 // Everything the app really knows about a piece: `is` decides which lines are true, `gaps` fills them in.
@@ -114,6 +114,8 @@ function factsAbout(item) {
   const kinds = items.filter(({ type }) => type === item.type).length;
   const weekday = new Date().getDay();
   const word = pieceName(item);
+  const colour = item.colours[0]; // the main one, if they chose any
+  const goesTo = (id) => item.occasions.includes(id);
   return {
     is: {
       any: true,
@@ -130,9 +132,10 @@ function factsAbout(item) {
       unsaved: looks.length >= 3 && !inLooks.length,
       crowd: items.length >= 5,
       rivals: kinds >= 4,
-      coloured: item.colour !== "multicolour",
-      [item.colour]: true, // black, pink, red and white have lines
-      [item.style]: true,
+      coloured: Boolean(colour) && colour !== "multicolour",
+      [colour]: true, // black, pink, red and white have lines
+      casual: goesTo("casual") && !goesTo("going-out"),
+      dressy: goesTo("going-out") && !goesTo("casual"),
       [item.type]: true,
       [word]: true, // jeans, skirt, heels and boots have lines
       monday: weekday === 1,
@@ -141,7 +144,7 @@ function factsAbout(item) {
     },
     gaps: {
       me: nickname(item), partner: partner && nickname(partner), days, weeks: Math.floor(days / 7), age, month,
-      total: worn.length, looks: inLooks.length, look, others: items.length - 1, kinds, kind: PLURALS[item.type], colour: item.colour,
+      total: worn.length, looks: inLooks.length, look, others: items.length - 1, kinds, kind: PLURALS[item.type], colour,
     },
   };
 }

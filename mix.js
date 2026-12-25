@@ -22,8 +22,8 @@ function pieceName(item, type = item.type) {
   return PIECE_WORDS[type].find((word) => words.includes(word)) ?? type;
 }
 const capital = (word) => word[0].toUpperCase() + word.slice(1);
-const automaticName = (item) => capital(`${item.colour} ${pieceName(item)}`); // for pieces without a name
-const describe = (item) => item.name || item.description || `${item.colour} ${item.style} ${item.type}`;
+const automaticName = (item) => capital([item.colours[0], pieceName(item)].filter(Boolean).join(" ")); // for pieces without a name
+const describe = (item) => item.name || item.description || [item.colours.join(" and "), item.type].filter(Boolean).join(" ");
 
 /* ---------- Mix & match ---------- */
 
@@ -47,7 +47,7 @@ for (const type of ROW_TYPES) {
   element.append(track, empty, previous, next);
   $("rows").append(element);
 
-  const row = { track, empty, previous, next, pieces: [], width: 0, moving: false };
+  const row = { track, empty, previous, next, pieces: [], width: 0, moving: false, target: 0, touched: false };
   rows[type] = row;
 
   // The browser does the swiping; this notices which piece ended up in the middle.
@@ -56,15 +56,27 @@ for (const type of ROW_TYPES) {
     const position = track.scrollLeft / slideWidth(row);
     if (row.moving) {
       // An arrow is sliding to a piece that is already chosen.
-      if (Math.abs(position - chosenIndex(type)) < 0.02) row.moving = false;
-      return;
+      if (Math.abs(position - row.target) >= 0.02) return;
+      row.moving = false;
     }
-    const index = Math.min(row.pieces.length - 1, Math.max(0, Math.round(position)));
-    if (row.pieces[index].id === chosen[type]) return;
-    remember(type);
-    chosen[type] = row.pieces[index].id;
-    updateMix();
+    const index = Number(track.children[Math.min(track.children.length - 1, Math.max(0, Math.round(position)))].dataset.index);
+    if (row.pieces[index].id !== chosen[type]) {
+      remember(type);
+      chosen[type] = row.pieces[index].id;
+      updateMix();
+    }
+    leaveCopy(row);
   });
+  track.addEventListener("touchstart", () => {
+    leaveCopy(row, true); // so a quick next swipe has somewhere to go
+    row.touched = true;
+  }, { passive: true });
+  for (const name of ["touchend", "touchcancel"]) {
+    track.addEventListener(name, (event) => {
+      row.touched = event.targetTouches.length > 0;
+      leaveCopy(row);
+    }, { passive: true });
+  }
   for (const name of ["pointerdown", "wheel"]) {
     track.addEventListener(name, () => { row.moving = false; }, { passive: true });
   }
@@ -93,23 +105,51 @@ function createArrow(name, shape, type, step) {
 const slideWidth = (row) => row.track.firstElementChild.getBoundingClientRect().width;
 const chosenIndex = (type) => rows[type].pieces.findIndex((item) => item.id === chosen[type]);
 
-function centre(type, smooth = false) {
+// The row loops: a copy of the last piece waits before the first, and a copy of the first after the last. One piece
+// has no copies. This is where a piece itself is in the track.
+const slideAt = (row, index) => index + (row.pieces.length > 1 ? 1 : 0);
+const slidesOf = (row, index) => [...row.track.children].filter((slide) => Number(slide.dataset.index) === index);
+
+function scrollRow(row, slide, smooth = false) {
+  row.track.scrollTo({ left: slide * slideWidth(row), behavior: smooth ? "smooth" : "instant" });
+}
+
+// Once a copy is in the middle, swaps it unseen for the piece itself. Waits until the row stands still, unless `now`.
+function leaveCopy(row, now = false) {
+  const count = row.pieces.length;
+  if (count < 2 || !row.width || row.touched) return;
+  const position = row.track.scrollLeft / slideWidth(row);
+  const nearest = Math.round(position);
+  if (nearest > 0 && nearest <= count) return;
+  if (!now && Math.abs(position - nearest) * row.width > 1) return;
+  row.moving = false;
+  scrollRow(row, position + (nearest > 0 ? -count : count));
+}
+
+// `step` is the way an arrow goes, so the last piece slides on to the first instead of all the way back.
+function centre(type, smooth = false, step = 0) {
   const row = rows[type];
   if (!row.pieces.length || !row.width) return;
+  const count = row.pieces.length;
+  row.target = slideAt(row, chosenIndex(type));
+  if (smooth) {
+    if (step > 0 && row.target === 1) row.target = count + 1;
+    if (step < 0 && row.target === count) row.target = 0;
+    // Quick taps: the row may still be sliding at the other end.
+    const position = row.track.scrollLeft / slideWidth(row);
+    if ((row.target - position) * step < 0) scrollRow(row, position - step * count);
+  }
   row.moving = smooth;
-  row.track.scrollTo({
-    left: chosenIndex(type) * slideWidth(row),
-    behavior: smooth ? "smooth" : "instant",
-  });
+  scrollRow(row, row.target, smooth);
 }
 
 function move(type, step) {
-  const piece = rows[type].pieces[chosenIndex(type) + step];
-  if (!piece || locked[type] || shuffling) return;
+  const { pieces } = rows[type];
+  if (pieces.length < 2 || locked[type] || shuffling) return;
   remember();
-  chosen[type] = piece.id;
+  chosen[type] = pieces[(chosenIndex(type) + step + pieces.length) % pieces.length].id;
   updateMix();
-  centre(type, !calm());
+  centre(type, !calm(), step);
 }
 
 function renderMix() {
@@ -117,14 +157,27 @@ function renderMix() {
     const row = rows[type];
     row.pieces = items.filter((item) => item.type === type);
     if (chosenIndex(type) < 0) chosen[type] = row.pieces[0]?.id ?? null;
-    row.track.replaceChildren(...row.pieces.map((item) => {
+    row.touched = false;
+    const createSlide = (item, index) => {
       const slide = document.createElement("div");
       slide.className = "slide";
+      slide.dataset.index = index;
       const grip = document.createElement("i"); // the part that can be swiped
       grip.className = "grip";
       slide.append(createPhoto(item), grip);
       return slide;
-    }));
+    };
+    const slides = row.pieces.map(createSlide);
+    if (slides.length > 1) {
+      const last = slides.length - 1;
+      const copies = [createSlide(row.pieces[last], last), createSlide(row.pieces[0], 0)];
+      for (const copy of copies) copy.setAttribute("aria-hidden", "true");
+      // Drawn at once, so nothing blinks when a copy is swapped for the piece itself.
+      for (const slide of [...copies, slides[0], slides[last]]) slide.firstElementChild.decoding = "sync";
+      slides.unshift(copies[0]);
+      slides.push(copies[1]);
+    }
+    row.track.replaceChildren(...slides);
     row.track.hidden = !row.pieces.length;
     row.empty.hidden = row.pieces.length > 0;
     centre(type);
@@ -145,7 +198,7 @@ function updateMix() {
   for (const type of ROW_TYPES) {
     const { track, pieces, previous, next } = rows[type];
     const index = chosenIndex(type);
-    [...track.children].forEach((slide, i) => slide.classList.toggle("current", i === index));
+    for (const slide of track.children) slide.classList.toggle("current", Number(slide.dataset.index) === index);
     previous.hidden = next.hidden = pieces.length < 2 || locked[type];
     if (!pieces.length) locked[type] = false;
     track.classList.toggle("locked", locked[type]);
@@ -155,8 +208,6 @@ function updateMix() {
     const name = pieceName(pieces[index], type);
     lock.lastElementChild.textContent = capital(name);
     lock.setAttribute("aria-label", `Lock ${name}`);
-    previous.disabled = index <= 0;
-    next.disabled = index >= pieces.length - 1;
     if (pieces.length) {
       track.setAttribute("aria-label", `${PLURALS[type]}, ${index + 1} of ${pieces.length}: ${describe(pieces[index])}`);
     }
@@ -282,7 +333,7 @@ $("shuffle").addEventListener("click", async () => {
           if (step >= flips[type].length) centre(type);
           else {
             row.moving = true;
-            row.track.scrollTo({ left: flips[type][step] * slideWidth(row), behavior: "instant" });
+            scrollRow(row, slideAt(row, flips[type][step]));
           }
         }
         await wait(75);

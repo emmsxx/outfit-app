@@ -498,6 +498,7 @@ $("make-cutout").addEventListener("click", () => {
   $("crop-message").textContent = "";
   $("crop-start").disabled = false;
   $("crop-dialog").showModal();
+  pauseLine(); // several.js
 });
 
 $("crop-start").addEventListener("click", async () => {
@@ -505,6 +506,7 @@ $("crop-start").addEventListener("click", async () => {
   $("crop-start").disabled = true;
   $("crop-message").textContent = "Cutting out… this can take a little while.";
   try {
+    await pauseLine();
     const made = await cutOut(photo, cropper.get());
     if (run !== cropRun) return;
     showPhoto(photo, made.cutout, "cutout", made.mask);
@@ -520,6 +522,7 @@ $("crop-start").addEventListener("click", async () => {
 $("crop-dialog").addEventListener("close", () => {
   cropRun++;
   stopCutoutWorker();
+  resumeLine();
 });
 
 /* ---------- Converting pieces already in the closet ---------- */
@@ -553,6 +556,7 @@ async function convertAll() {
   let problem = "";
   converting = true;
   showConvertCount();
+  await pauseLine(); // several.js
   for (const [index, id] of waiting.entries()) {
     $("convert-message").textContent = `Making cut-out ${index + 1} of ${waiting.length}…`;
     const item = items.find((candidate) => candidate.id === id);
@@ -569,7 +573,8 @@ async function convertAll() {
     }
     if (!converting) break;
     try {
-      const converted = { ...item, ...made, show: "cutout" };
+      const colours = item.colours.length ? item.colours : await findColours({ ...item, ...made }).catch(() => []);
+      const converted = { ...item, ...made, show: "cutout", colours };
       await db.save({ items: [converted] });
       items[items.indexOf(item)] = converted;
       finished++;
@@ -581,6 +586,7 @@ async function convertAll() {
   }
   converting = false;
   stopCutoutWorker();
+  resumeLine();
   await refresh();
   showConvertCount();
   $("convert-message").textContent = [

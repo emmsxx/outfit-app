@@ -23,6 +23,8 @@ const FILES = [
   "tagging.js",
   "cutout.js",
   "adjust.js",
+  "colours.js",
+  "several.js",
   "cutout-worker.js",
   "manifest.webmanifest",
   "fonts/anton-latin.woff2",

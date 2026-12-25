@@ -274,12 +274,12 @@ async function planFor(pieces) {
 async function placeSlide(type, index) {
   const row = rows[type];
   const piece = items.find((item) => item.id === row.pieces[index]?.id);
-  const slide = row.track.children[index];
-  if (!piece || !slide) return;
+  if (!piece) return;
   const outfit = lookId(chosen);
   const plan = await planFor({ ...chosenPieces(), [type]: piece });
   if (lookId(chosen) !== outfit) return placeSlide(type, index); // the outfit changed while measuring
-  if (plan.width) putPicture(slide.firstElementChild, plan.places[type], plan.width, plan.height);
+  if (!plan.width) return;
+  for (const slide of slidesOf(row, index)) putPicture(slide.firstElementChild, plan.places[type], plan.width, plan.height);
 }
 
 let placing = 0;
@@ -295,7 +295,8 @@ async function placeOutfit() {
   $("rows").style.setProperty("--shoe-line", `${between(shoes, [0.7, 0.86]) * 100}%`);
   for (const type of ROW_TYPES) {
     const index = chosenIndex(type);
-    for (const i of [index, index - 1, index + 1]) placeSlide(type, i);
+    const count = rows[type].pieces.length;
+    for (const i of new Set([index, (index + count - 1) % count, (index + 1) % count])) placeSlide(type, i);
   }
   if (fitting) showFitBox(plan);
 }

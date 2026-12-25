@@ -54,6 +54,11 @@
             <input type="search" id="search" placeholder="Try jeans, black or summer" aria-label="Search your closet" autocomplete="off" enterkeyhint="search">
             <button type="button" id="search-close" aria-label="Close search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
           </div>
+          <div id="carry-on" hidden>
+            <span id="carry-on-text" role="status"></span>
+            <button type="button" id="carry-on-start" class="button quiet">Carry on</button>
+            <button type="button" id="carry-on-forget" aria-label="Forget these"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          </div>
           <div id="wall" class="wall" tabindex="-1">
             <p id="empty" class="wall-empty" hidden></p>
             <ul id="grid" class="plaster"></ul>
@@ -232,82 +237,96 @@
 
   <dialog id="item-dialog" aria-labelledby="item-title">
     <form id="item-form" novalidate>
-      <h2 id="item-title">Add a piece</h2>
+      <div id="item-scroll">
+        <h2><span id="item-title" tabindex="-1">Add a piece</span> <span id="photo-count" role="status"></span></h2>
 
-      <label id="photo-picker">
-        <input type="file" id="photo-input" accept="image/*" aria-label="Photo">
-        <img id="photo-preview" alt="Your photo" hidden>
-        <span id="photo-hint">Choose or take a photo</span>
-      </label>
+        <label id="photo-picker">
+          <input type="file" id="photo-input" accept="image/*" multiple aria-label="Photo">
+          <img id="photo-preview" alt="Your photo" hidden>
+          <span id="photo-hint">Choose or take photos</span>
+          <small id="photo-tip">Pick several to add them one by one.</small>
+        </label>
+        <div id="same-photo" role="status" hidden></div>
 
-      <div id="cutout-tools" hidden>
-        <div id="show-choice" class="chips" role="group" aria-label="Picture to show">
-          <label><input type="radio" name="show" value="cutout"><span>Cut-out</span></label>
-          <label><input type="radio" name="show" value="original"><span>Original</span></label>
+        <div id="cutout-tools" hidden>
+          <div id="show-choice" class="chips" role="group" aria-label="Picture to show">
+            <label><input type="radio" name="show" value="cutout"><span>Cut-out</span></label>
+            <label><input type="radio" name="show" value="original"><span>Original</span></label>
+          </div>
+          <div class="cutout-buttons">
+            <button type="button" id="adjust" class="button primary">Adjust</button>
+            <button type="button" id="make-cutout" class="button quiet"></button>
+          </div>
+          <p id="cutout-note" role="status"></p>
         </div>
-        <div class="cutout-buttons">
-          <button type="button" id="adjust" class="button primary">Adjust</button>
-          <button type="button" id="make-cutout" class="button quiet"></button>
+
+        <div id="tagging" hidden>
+          <button type="button" id="tag-photo" class="button primary">Tag it for me</button>
+          <p id="tag-message" class="muted" role="status"></p>
         </div>
-        <p id="cutout-note" role="status"></p>
+
+        <fieldset>
+          <legend>Type</legend>
+          <div class="chips">
+            <label><input type="radio" name="type" value="top"><span>Top</span></label>
+            <label><input type="radio" name="type" value="bottom"><span>Bottom</span></label>
+            <label><input type="radio" name="type" value="shoes"><span>Shoes</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Colours <span id="colour-name"></span></legend>
+          <div id="colours"></div>
+          <div id="main-colour" hidden>
+            <span id="main-colour-label">Main colour</span>
+            <div id="main-colours" class="chips" role="group" aria-labelledby="main-colour-label"></div>
+          </div>
+          <p id="colour-note" class="muted" role="status"></p>
+          <button type="button" id="suggest-colours" class="button quiet" hidden>Suggest from cut-out</button>
+        </fieldset>
+
+        <details id="more-details">
+          <summary><span>More details</span><small id="more-summary"></small></summary>
+          <div id="more-fields">
+            <fieldset>
+              <legend>Season</legend>
+              <div id="seasons" class="chips">
+                <label><input type="checkbox" name="season" value="all year"><span>All year</span></label>
+                <label><input type="checkbox" name="season" value="spring"><span>Spring</span></label>
+                <label><input type="checkbox" name="season" value="summer"><span>Summer</span></label>
+                <label><input type="checkbox" name="season" value="autumn"><span>Autumn</span></label>
+                <label><input type="checkbox" name="season" value="winter"><span>Winter</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Occasion</legend>
+              <div id="occasions" class="chips"></div>
+            </fieldset>
+            <label class="field">Name (optional)
+              <input type="text" name="name" maxlength="40" placeholder="Favourite jeans" autocomplete="off">
+            </label>
+
+            <label class="field">Description (optional)
+              <input type="text" name="description" maxlength="120" autocomplete="off">
+            </label>
+          </div>
+        </details>
+
+        <div id="worn-row" hidden>
+          <span id="last-worn"></span>
+          <button type="button" id="wore-item" class="button quiet" aria-pressed="false">Wore this</button>
+        </div>
+
       </div>
 
-      <div id="tagging" hidden>
-        <button type="button" id="tag-photo" class="button primary">Tag it for me</button>
-        <p id="tag-message" class="muted" role="status"></p>
-      </div>
-
-      <fieldset>
-        <legend>Type</legend>
-        <div class="chips">
-          <label><input type="radio" name="type" value="top"><span>Top</span></label>
-          <label><input type="radio" name="type" value="bottom"><span>Bottom</span></label>
-          <label><input type="radio" name="type" value="shoes"><span>Shoes</span></label>
+      <div id="item-end">
+        <p id="form-error" class="error" role="alert"></p>
+        <div class="actions">
+          <button type="button" id="delete-item" class="button danger" hidden>Delete</button>
+          <button type="button" id="cancel-item" class="button quiet" data-close>Cancel</button>
+          <button type="button" id="skip-photo" class="button quiet" hidden>Skip</button>
+          <button type="submit" id="save-item" class="button primary">Save</button>
         </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Colour <span id="colour-name"></span></legend>
-        <div id="colours"></div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Style</legend>
-        <div class="chips">
-          <label><input type="radio" name="style" value="casual"><span>Casual</span></label>
-          <label><input type="radio" name="style" value="dressy"><span>Dressy</span></label>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Season</legend>
-        <div class="chips">
-          <label><input type="radio" name="season" value="all year"><span>All year</span></label>
-          <label><input type="radio" name="season" value="spring"><span>Spring</span></label>
-          <label><input type="radio" name="season" value="summer"><span>Summer</span></label>
-          <label><input type="radio" name="season" value="autumn"><span>Autumn</span></label>
-          <label><input type="radio" name="season" value="winter"><span>Winter</span></label>
-        </div>
-      </fieldset>
-
-      <label class="field">Name (optional)
-        <input type="text" name="name" maxlength="40" placeholder="Favourite jeans" autocomplete="off">
-      </label>
-
-      <label class="field">Description (optional)
-        <input type="text" name="description" maxlength="120" autocomplete="off">
-      </label>
-
-      <div id="worn-row" hidden>
-        <span id="last-worn"></span>
-        <button type="button" id="wore-item" class="button quiet" aria-pressed="false">Wore this</button>
-      </div>
-
-      <p id="form-error" class="error" role="alert"></p>
-      <div class="actions">
-        <button type="button" id="delete-item" class="button danger" hidden>Delete</button>
-        <button type="button" class="button quiet" data-close>Cancel</button>
-        <button type="submit" id="save-item" class="button primary">Save</button>
       </div>
     </form>
   </dialog>
@@ -478,5 +497,7 @@
   <script src="tagging.js"></script>
   <script src="cutout.js"></script>
   <script src="adjust.js"></script>
+  <script src="colours.js"></script>
+  <script src="several.js"></script>
 </body>
 </html>

@@ -380,7 +380,7 @@ $("category-form").addEventListener("submit", async (event) => {
 
 // The looks in it are kept: they only stop being in this category.
 async function deleteCategory(category) {
-  if (!confirm(`Delete ${category.name}? Its looks are kept, and you can find them in All looks.`)) return;
+  if (!confirm(`Delete ${category.name}? Its looks are kept, and you can find them in All looks. ${Object.hasOwn(OCCASIONS, category.id) ? "" : "Pieces no longer show it as an occasion."}`.trim())) return;
   const changed = looks.filter((look) => look.categories.includes(category.id))
     .map((look) => ({ ...look, categories: look.categories.filter((id) => id !== category.id) }));
   try {
