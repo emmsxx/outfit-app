@@ -32,7 +32,31 @@
   --hem: 10px;            /* room for the shadow under a top; less in small outfits */
   --phone: 100vw;         /* how wide the phone is; see the laptop rules */
   --gap: 0px;             /* space above and below it on a laptop */
-  --body: linear-gradient(97deg, var(--choc-dark), var(--choc) 7%, var(--choc-light) 19%, #6b4131 30%, var(--choc) 52%, #3c2016 74%, var(--choc-dark)); /* the phone itself, on every page */
+}
+
+/* Cases: the phone itself, and the text straight on it. --plate goes behind that text when the case is too busy */
+:root, .case-cocoa {
+  --body: linear-gradient(97deg, var(--choc-dark), var(--choc) 7%, var(--choc-light) 19%, #6b4131 30%, var(--choc) 52%, #3c2016 74%, var(--choc-dark));
+  --on-body: var(--pink);
+  --plate: transparent;
+  --vacant: rgb(38 18 12 / 35%);
+}
+:root[data-case="leopard"], .case-leopard {
+  --body: linear-gradient(97deg, rgb(38 18 12 / 50%), transparent 9%, rgb(255 255 255 / 26%) 19%, transparent 31% 58%, rgb(38 18 12 / 42%)), url("art/leopard.svg") 0 0 / 118px;
+  --plate: var(--choc-dark);
+  --vacant: rgb(38 18 12 / 86%);
+}
+:root[data-case="blush"], .case-blush {
+  --body: linear-gradient(97deg, #d9a0a8, #f3c3ca 8%, #fff3f4 19%, #f9d2d8 32%, #f3c3ca 56%, #e6adb6 77%, #d9a0a8);
+  --on-body: var(--choc-dark);
+  --vacant: rgb(38 18 12 / 86%);
+}
+:root[data-case="lagoon"], .case-lagoon {
+  --body: linear-gradient(97deg, #0d3232, var(--teal) 8%, #2c6f6d 19%, #235f5d 32%, var(--teal) 54%, #123c3c 76%, #0d3232);
+  --on-body: var(--pink-light);
+}
+:root[data-case="cherry"], .case-cherry {
+  --body: linear-gradient(97deg, #2b0a13, #5a1a2b 8%, #8a3347 19%, #74223a 32%, #551729 54%, #3a0f1c 76%, #2b0a13);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -64,7 +88,7 @@ main::-webkit-scrollbar { display: none; }
 
 /* Top bar: messages, the name and settings */
 header { flex: none; display: flex; justify-content: space-between; align-items: center; padding: calc(6px + env(safe-area-inset-top)) 13px 5px; }
-h1 { margin: 0; color: var(--pink); font: 400 1.125rem/1.35 var(--masthead); letter-spacing: 0.17em; text-indent: 0.17em; text-transform: uppercase; white-space: nowrap; }
+h1 { margin: 0; padding: 1px 9px; border-radius: 9px; background: var(--plate); color: var(--on-body); font: 400 1.125rem/1.35 var(--masthead); letter-spacing: 0.17em; text-indent: 0.17em; text-transform: uppercase; white-space: nowrap; }
 .bar-key {
   position: relative;
   flex: none;
@@ -142,7 +166,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   color: #fff;
   font-weight: 600;
 }
-.chips input, #colours input, #photo-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chips input, #colours input, .swatch-row input, #photo-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 
 .empty { text-align: center; }
 
@@ -529,7 +553,7 @@ nav a:focus-visible, .bar-key:focus-visible { outline-color: #fff; outline-offse
 .dial-key:not(.vacant) .dial-name { left: 9px; right: 36px; }
 .dial-key .outfit { --hem: 2px; position: absolute; top: 5px; right: 4px; height: calc(100% - 10px); max-width: 44px; margin: 0; }
 .dial-key[aria-pressed="true"] { border-color: var(--aqua); background: var(--teal-gloss); color: #fff; }
-.dial-key.vacant { border: 1px dashed var(--bronze); background: rgb(38 18 12 / 35%); color: var(--pink); }
+.dial-key.vacant { border: 1px dashed var(--bronze); background: var(--vacant); color: var(--pink); }
 .dial-key:focus-visible { outline-color: #fff; }
 
 /* The closed phone, over everything else */
@@ -546,6 +570,7 @@ nav a:focus-visible, .bar-key:focus-visible { outline-color: #fff; outline-offse
 }
 #cover.opening { background: none; }
 #lid {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -589,7 +614,7 @@ nav a:focus-visible, .bar-key:focus-visible { outline-color: #fff; outline-offse
 .cover-bottom { flex: none; display: flex; justify-content: center; align-items: center; gap: 9px; height: 52px; }
 .cover-bottom .icon { width: 24px; height: 24px; fill: none; stroke: var(--dots); stroke-width: 2; }
 #cover-note { height: 13px; }
-.cover-name { flex: none; margin: 3.4dvh 0 2.6dvh; color: var(--pink); font: 400 1.9rem/1.2 var(--masthead); letter-spacing: 0.13em; text-indent: 0.13em; text-transform: uppercase; white-space: nowrap; }
+.cover-name { flex: none; margin: 3.4dvh 0 2.6dvh; padding: 0 10px; border-radius: 10px; background: var(--plate); color: var(--on-body); font: 400 1.9rem/1.2 var(--masthead); letter-spacing: 0.13em; text-indent: 0.13em; text-transform: uppercase; white-space: nowrap; }
 #flip-open {
   flex: none;
   width: 180px;
@@ -656,12 +681,48 @@ nav a:focus-visible, .bar-key:focus-visible { outline-color: #fff; outline-offse
 .settings-card > * + * { border-top: 1px solid var(--bronze); }
 .settings-card span { align-self: end; font-weight: 600; line-height: 1.35; }
 .settings-card small { grid-row: 2; align-self: start; font-size: 0.875rem; line-height: 1.35; }
-.settings-card :is(button, input) { grid-area: 1 / 2 / 3; }
+.settings-card :is(button, a, input) { grid-area: 1 / 2 / 3; }
 .settings-card .button { width: 96px; padding: 6px 0; }
+.settings-card a { display: grid; place-items: center; color: inherit; text-decoration: none; }
 #page-settings { padding-bottom: 7px; }
 .settings-card label { cursor: pointer; }
 [role="switch"] { width: 54px; height: 30px; margin: 0; border: 1px solid var(--bronze-dark); border-radius: 15px; background: radial-gradient(circle at 14px 50%, var(--pink-light) 11px, transparent 12px), var(--choc-light); appearance: none; cursor: pointer; transition: background-position 0.15s; }
 [role="switch"]:checked { border-color: var(--teal); background: radial-gradient(circle at 38px 50%, var(--pink) 11px, transparent 12px), var(--teal); }
+
+/* A charm on a string of pearls. It hangs by its top left corner and swings (see cases.js) */
+.charm { position: absolute; z-index: 1; width: 62px; transform-origin: 23% 2%; filter: drop-shadow(2px 4px 4px rgb(38 18 12 / 45%)); pointer-events: none; }
+.charm i { display: block; background: center / contain no-repeat; }
+.charm .string { aspect-ratio: 60 / 91; background-image: url("art/charm-string.svg"); }
+.charm .pendant { aspect-ratio: 64 / 60; margin-top: -9%; background-image: var(--charm); }
+[data-charm="none"] .charm { display: none; }
+[data-charm="butterfly"] .charm, .charm-butterfly { --charm: url("art/charm-butterfly.svg"); }
+[data-charm="pearls"] .charm, .charm-pearls { --charm: url("art/charm-pearls.svg"); }
+[data-charm="cherries"] .charm, .charm-cherries { --charm: url("art/charm-cherries.svg"); }
+[data-charm="shell"] .charm, .charm-shell { --charm: url("art/charm-shell.svg"); }
+#cover-charm { top: 26px; right: 0; width: 54px; }
+
+/* My phone: the closed phone on show, and swatches */
+.showcase { display: grid; justify-items: center; align-content: center; container-type: size; }
+.mini-phone { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3.5cqh; width: 52cqh; max-width: 74cqw; height: 86cqh; padding: 4cqh 0; border: 1px solid var(--bronze); border-radius: 26px 26px 16px 16px; background: var(--body); box-shadow: inset 0 0 0 2px var(--choc-dark), 0 6px 14px rgb(26 80 79 / 45%); }
+.mini-phone .camera { width: 7.5cqh; height: 7.5cqh; border-width: 1cqh; }
+.mini-display { display: flex; flex-direction: column; align-items: center; width: 62%; height: 54cqh; padding: 0 5px 5px; border: 1.6cqh solid var(--bronze); border-radius: 15px; background: #1c0b08; }
+#mini-time { flex: none; height: 4.4cqh; margin: 2.4cqh 0; fill: var(--dots); }
+#mini-screen { flex: 1; min-height: 0; width: 100%; padding: 4px 0; border-radius: 6px; --hem: 4px; }
+.showcase .hinge { width: 46cqh; max-width: 66cqw; height: 3.6cqh; margin: 1.2cqh 0 0; }
+#mini-charm { top: 5%; right: 0; width: 17cqh; translate: 52%; }
+.controls.swatches { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.swatches legend { margin: 0 0 6px 5px; padding: 4px 6px; border-radius: 5px; background: var(--plate); }
+.swatches legend svg { display: block; height: 11px; fill: var(--on-body); }
+[data-case="cocoa"] .swatches legend svg { fill: var(--pink-light); } /* it starts where the light catches the case */
+.swatch-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.swatch-row label { display: grid; justify-items: center; gap: 6px; cursor: pointer; }
+.swatch { width: 50px; height: 50px; border: 1px solid var(--bronze); border-radius: 15px; background: var(--body); box-shadow: 0 2px 4px rgb(38 18 12 / 40%); transition: scale 0.15s; }
+.swatch[class*="charm-"] { background: var(--charm) center / 76% no-repeat, var(--pink-gloss); }
+.swatch.charm-none { background: linear-gradient(118deg, transparent 45%, rgb(255 255 255 / 14%) 45.5% 60%, transparent 60.5%), var(--choc-dark); }
+.swatch-row span { padding: 0 5px; border-radius: 6px; background: var(--plate); color: var(--on-body); font-size: 0.875rem; font-weight: 600; line-height: 1.35; }
+.swatch-row input:checked + .swatch { box-shadow: 0 0 0 2px var(--choc-dark), 0 0 0 5px var(--aqua-deep); }
+.swatch-row input:focus-visible + .swatch { outline: 2px solid #fff; outline-offset: 5px; }
+.swatch-row label:active .swatch { scale: 0.95; }
 
 /* All looks: tilted instant photos on the wall */
 #photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 5cqw 6cqw; padding: 6cqw 6cqw 8cqw; }
@@ -716,6 +777,10 @@ nav a:focus-visible, .bar-key:focus-visible { outline-color: #fff; outline-offse
   .cover-name { margin: 2dvh 0 1.4dvh; font-size: 1.5rem; }
   #flip-open { height: 46px; }
   #cover-base .hinge, .keypad { height: 22px; }
+  #cover-charm { width: 44px; top: 18px; right: 0; }
+  .swatch { width: 42px; height: 42px; border-radius: 13px; }
+  .controls.swatches { gap: 3px; }
+  .swatches legend { margin-bottom: 4px; }
   .controls { gap: 7px 9px; padding-bottom: 9px; }
 }
 /* A phone held sideways: the time, the look and the buttons matter most */
@@ -730,7 +795,7 @@ nav a:focus-visible, .bar-key:focus-visible { outline-color: #fff; outline-offse
   .display { padding: 0 8px; }
   .display svg { height: 13px; }
   .key { font-size: 0.9375rem; }
-  .controls:not(.dial, .answers, .closet) { grid-template-columns: 1fr 100px 1fr; }
+  .controls:not(.dial, .answers, .closet, .swatches) { grid-template-columns: 1fr 100px 1fr; }
   nav a { font-size: 0.8125rem; }
 }
 

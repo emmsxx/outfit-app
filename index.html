@@ -17,6 +17,7 @@
   <!-- The closed phone. It starts hidden: flip.js shows it once a day -->
   <section id="cover" aria-label="Closed phone" hidden>
     <div id="lid">
+      <span id="cover-charm" class="charm" aria-hidden="true"><i class="string"></i><i class="pendant"></i></span>
       <i class="camera"></i>
       <div class="outer-display">
         <div class="cover-top">
@@ -34,6 +35,7 @@
     </div>
     <div id="cover-base"><i class="hinge"></i><i class="keypad"></i></div>
   </section>
+  <script src="cases.js"></script>
   <script src="flip.js"></script>
 
   <header>
@@ -125,6 +127,7 @@
         <div class="screen glass settings">
           <h2>My phone</h2>
           <div class="settings-card">
+            <div><span>Case and charm</span><small id="phone-summary"></small><a href="#my-phone" id="open-my-phone" class="button quiet">Change</a></div>
             <label><span id="night-label">Night window</span><small>Every evening from 5pm</small><input type="checkbox" id="night-on" role="switch" aria-labelledby="night-label"></label>
             <div><span>See the night window</span><small>At any time of day</small><button type="button" id="night-preview" class="button quiet">Preview</button></div>
             <label><span id="flip-label">Flip open</span><small>Closed phone, first time each day</small><input type="checkbox" id="flip-on" role="switch" aria-labelledby="flip-label"></label>
@@ -143,6 +146,26 @@
           <p id="backup-message" role="status"></p>
           <p class="muted">Your closet and looks live only on this device. Back up now and then, and keep the file somewhere safe.</p>
         </div>
+      </div>
+    </section>
+
+    <!-- The case and charm of the phone -->
+    <section id="page-my-phone" class="phone-page" aria-label="My phone" hidden>
+      <div class="display"><svg id="my-phone-title" role="img"></svg><svg id="my-phone-case" role="img"></svg></div>
+      <div class="bezel">
+        <div class="screen glass showcase">
+          <div class="mini-phone" aria-hidden="true">
+            <i class="camera"></i>
+            <div class="mini-display"><svg id="mini-time"></svg><div id="mini-screen" class="glass"></div></div>
+            <span id="mini-charm" class="charm" aria-hidden="true"><i class="string"></i><i class="pendant"></i></span>
+          </div>
+          <i class="hinge"></i>
+        </div>
+      </div>
+      <i class="hinge"></i>
+      <div class="controls swatches">
+        <fieldset><legend><svg id="case-label" role="img"></svg></legend><div id="cases" class="swatch-row"></div></fieldset>
+        <fieldset><legend><svg id="charm-label" role="img"></svg></legend><div id="charms" class="swatch-row"></div></fieldset>
       </div>
     </section>
 

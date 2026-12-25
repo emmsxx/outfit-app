@@ -27,7 +27,7 @@ let photoRequest = 0;
 
 /* ---------- Pages ---------- */
 
-const PAGES = { closet: "Emma's closet", mix: "Mix & match", looks: "Saved looks", "all-looks": "All looks", message: "Messages", settings: "Settings" };
+const PAGES = { closet: "Emma's closet", mix: "Mix & match", looks: "Saved looks", "all-looks": "All looks", message: "Messages", settings: "Settings", "my-phone": "My phone" };
 let page = "mix"; // the page that opens first
 
 // The page is in the address (#mix), so the phone's back button works.
@@ -35,6 +35,7 @@ function showPage() {
   const asked = location.hash.slice(1);
   page = Object.hasOwn(PAGES, asked) ? asked : "mix";
   if (page === "message") renderMessages();
+  if (page === "my-phone") renderMyPhone();
   if (page === "settings") {
     $("backup-message").textContent = "";
     drawDots($("settings-title"), "SETTINGS");
@@ -42,7 +43,7 @@ function showPage() {
   }
   for (const name of Object.keys(PAGES)) $(`page-${name}`).hidden = name !== page;
   for (const link of document.querySelectorAll("nav a, header a")) {
-    if (link.hash === `#${page === "all-looks" ? "looks" : page}`) link.setAttribute("aria-current", "page");
+    if (link.hash === `#${{ "all-looks": "looks", "my-phone": "settings" }[page] ?? page}`) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   document.body.dataset.page = page;
@@ -386,7 +387,7 @@ $("save-backup").addEventListener("click", async () => {
     return;
   }
   const exportedAt = new Date().toISOString();
-  const text = JSON.stringify({ app: "outfit-app", version: 3, exportedAt, items, looks, categories, messages, settings: allSwitches() });
+  const text = JSON.stringify({ app: "outfit-app", version: 3, exportedAt, items, looks, categories, messages, settings: { ...allSwitches(), ...myPhone() } });
   const file = new File([text], `closet-backup-${exportedAt.slice(0, 10)}.json`, { type: "application/json" });
   try {
     // Phones that support it get the share sheet (Files, Drive…); everything else downloads.
@@ -436,6 +437,7 @@ $("restore-input").addEventListener("change", async (event) => {
     await refresh();
     restoreMessages(restored.messages);
     restoreSwitches(restored.settings);
+    choosePhone(restored.settings?.case, restored.settings?.charm);
     $("backup-message").textContent = `Restored ${contents(restored)}.`;
   } catch (error) {
     $("backup-message").textContent = storageMessage(error);
@@ -556,7 +558,7 @@ navigator.serviceWorker?.register("sw.js").catch((error) => console.warn("Offlin
 document.addEventListener("DOMContentLoaded", () => {
   showPage();
   refresh().then(() => {
-    if (location.hash === "#message") showPage(); // now that the clothes are loaded
+    if (["#message", "#my-phone"].includes(location.hash)) showPage(); // now that the clothes are loaded
     checkMessages();
     renderCover();
   }, () => {

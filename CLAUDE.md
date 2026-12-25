@@ -21,7 +21,7 @@ no build step) that will be added to the owner's phone home screen. Photos are s
     Dot-matrix text is drawn by `drawDots()` in `mix.js`.
   - Phone first. On a laptop, keep the phone shape centred (`--phone` wide). Fast, and works offline.
   - Text must be easy to read (contrast 4.5:1 or better). Respect the reduced motion setting. Never decorate on top of clothes.
-  - `theme-color` in `index.html` and the colours in `manifest.webmanifest` are chocolate, like the top of every page.
+  - `theme-color` follows the case (`CASE_TOPS`); the colours in `manifest.webmanifest` are chocolate.
   - Pages that look like the phone share `.phone-page`, `.display`, `.bezel`, `.hinge` and `.controls`. The dialogs have no mockup: they only borrow the palette.
 
 ## Redesign plan (branch `y2k-redesign`)
@@ -42,10 +42,10 @@ wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore 
   avoid repeats. The envelope opens the Messages page: display MESSAGES and 1 NEW; on the aqua screen a list, newest first, each with
   the piece in a small bronze arch and a bubble with its name and day. The newest is a dark dot-matrix bubble, the others pale. Below
   the hinge: Wear it today (teal) and Not today (pale pink). Keep the last 30. Settings gets "Daily message, One from a random piece".
-- **C, night window** (built): from 5pm to 6am by the phone's own clock: the view through the Mix & match window becomes a dusk sky (deep teal
+- **C, night window** (done): from 5pm to 6am by the phone's own clock: the view through the Mix & match window becomes a dusk sky (deep teal
   to rose) with a moon, small stars, hills, cypresses and a little lit house, and warm bulbs around the arch. Display: NIGHT OUT.
   Clothes stay easy to see. An on/off setting ("Night window, Every evening from 5pm") and a preview button.
-- **D, cases and charms**: a page opened from "Case and charm, Change" in Settings. Display: MY PHONE and the case's name; the closed phone
+- **D, cases and charms** (built): a page opened from "Case and charm, Change" in Settings. Display: MY PHONE and the case's name; the closed phone
   large on aqua with its charm; below the hinge CASE (Cocoa, Leopard, Blush, Lagoon, Cherry) and CHARM (Butterfly, Pearls, Cherries,
   Shell, None) as rounded swatches, the chosen one ringed teal. The case changes the closed phone and the phone body on every page
   (`--body`). The charm hangs off the closed phone on a string of pearls and swings when it opens. Text stays readable on every case.
@@ -62,7 +62,7 @@ wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore 
 - `db.js`: storage in the browser's IndexedDB. `app.js`: pages, closet and backup.
   `mix.js`: Mix & match. `looks.js`: Saved looks (speed dial, All looks, categories, saving a look).
 - The page never scrolls: `<body>` is exactly the screen (header, `<main>`, nav), and only lists inside the screens scroll. `<main>`
-  scrolls only on a phone held sideways. The phone's colour is `--body` on `<body>`.
+  scrolls only on a phone held sideways. The phone's colour is `--body` (see Cases).
 - An item is `{ id, photo, cutout, show, type, colour, style, season, name, description, worn, addedAt }`. `photo` is a shrunken
   JPEG data URL, `type` is top/bottom/shoes, `style` is casual/dressy. Items and backups from before
   milestone 4 have no `season` or `description`, and older ones have no `name` or `worn`, so always allow for that. Without a name, `automaticName()` is shown.
@@ -103,6 +103,9 @@ wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore 
   The last 30 are in localStorage and in backups, as they were sent. "Wear it today" opens Mix & match with the piece locked; only
   "Wore this" records a day. The MISS ME? sign is on the newest writer when it is 21 days unworn.
   To try it: http://localhost:8000/?message writes a new one on every load (only works on a computer).
+- `cases.js`: `data-case` and `data-charm` on `<html>` pick the case and charm; it loads before `flip.js`, so nothing flashes. A case sets
+  `--body`, `--on-body` (text straight on the phone), `--plate` (behind that text, for busy cases) and `--vacant` in `style.css`. Give any
+  new text on the phone body `--on-body` and `--plate`, and check it on all five cases. Both choices are in backups.
 - `night.js`: `updateNight()` sets `data-night` on `<body>` from the phone's clock; the preview lasts until they leave Mix & match.
   The scene is `art/night-sky.svg` (top) and `art/night-hills.svg` (bottom). The file also holds every on/off switch in Settings
   (`SWITCHES`, stored as "off"): add new ones there and they are backed up too.

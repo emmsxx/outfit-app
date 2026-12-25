@@ -18,13 +18,16 @@ function closePhone() {
 }
 closePhone();
 
+// A different saved look each day, or else the outfit in Mix & match.
+const coverLook = () => (looks.length ? looks[Math.floor(Date.parse(todayIs()) / 864e5) % looks.length] : chosen);
+
 // Fills in the outer display. The rest of the app has loaded by now.
 function renderCover() {
   if (cover.hidden) return;
   closePhone(); // the page underneath wasn't there yet the first time
   showCoverTime();
-  // A different saved look each day, or else the outfit in Mix & match.
-  const look = looks.length ? looks[Math.floor(Date.parse(todayIs()) / 864e5) % looks.length] : chosen;
+  const look = coverLook();
+  swingCharm($("cover-charm"), 9, 2600);
   $("cover-screen").replaceChildren(...(piecesOf(look).length ? [createOutfit(look)] : []));
   const news = countUnread();
   $("cover-envelope").toggleAttribute("hidden", !news);
@@ -46,6 +49,7 @@ async function openPhone(animate) {
   if (animate && !calm()) {
     cover.classList.add("opening");
     const timing = { duration: 850, easing: "cubic-bezier(0.5, 0, 0.3, 1)", fill: "forwards" };
+    swingCharm($("cover-charm"), -38, 1100);
     flipping = [
       // The top swings away, folding down to the hinge.
       $("lid").animate([{ transform: "rotateX(0)", filter: "brightness(1)" }, { transform: "rotateX(91deg)", filter: "brightness(0.55)" }], timing),
