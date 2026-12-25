@@ -102,24 +102,19 @@
       <p id="mix-status" class="sr-only" role="status"></p>
     </section>
 
-    <!-- A message from a piece that hasn't been worn for a while -->
+    <!-- A message a day from the clothes, newest first -->
     <section id="page-message" class="phone-page" aria-label="Messages" hidden>
-      <div class="display"><svg id="message-title" role="img"></svg><svg id="message-time" role="img"></svg></div>
+      <div class="display"><svg id="message-title" role="img"></svg><svg id="message-count" role="img"></svg></div>
       <div class="bezel">
-        <div class="screen glass message">
-          <p id="no-messages" class="screen-note" hidden>No messages yet. Your clothes will write when they miss you.</p>
-          <div id="message-piece"></div>
-          <div id="message-panel" class="message-panel">
-            <p id="message-words" class="sr-only"></p>
-            <div id="message-from" aria-hidden="true"></div>
-            <div id="message-text" aria-hidden="true"></div>
-          </div>
+        <div class="screen glass">
+          <p id="no-messages" class="screen-note" hidden></p>
+          <ul id="message-list"></ul>
         </div>
       </div>
       <i class="hinge"></i>
       <div id="answers" class="controls answers">
-        <button type="button" id="style-now" class="key big">Style them now</button>
-        <button type="button" id="not-today" class="key">Not today</button>
+        <button type="button" id="wear-today" class="key round teal">Wear it today</button>
+        <button type="button" id="not-today" class="key round">Not today</button>
       </div>
     </section>
 
@@ -130,6 +125,10 @@
           <h2>My phone</h2>
           <div class="settings-card">
             <label><span id="flip-label">Flip open</span><small>Closed phone, first time each day</small><input type="checkbox" id="flip-on" role="switch" aria-labelledby="flip-label"></label>
+          </div>
+          <h2>Messages</h2>
+          <div class="settings-card">
+            <label><span id="daily-label">Daily message</span><small>One from a random piece</small><input type="checkbox" id="daily-on" role="switch" aria-labelledby="daily-label"></label>
           </div>
           <h2>My clothes</h2>
           <div class="settings-card">
@@ -395,6 +394,7 @@
   <script src="app.js"></script>
   <script src="mix.js"></script>
   <script src="looks.js"></script>
+  <script src="lines.js"></script>
   <script src="messages.js"></script>
   <script src="tagging.js"></script>
   <script src="cutout.js"></script>

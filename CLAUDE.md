@@ -33,11 +33,11 @@ Done earlier: Mix & match (outfit in an arched window, arrows on teal shutters, 
 wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore this", and the closed phone that flips open
 (once a day, no Skip button: the owner removed it).
 
-- **A, new bars and Settings** (built): a top bar on every page: Messages envelope with a pink unread count, EMMA'S CLOSET, and
+- **A, new bars and Settings** (done): a top bar on every page: Messages envelope with a pink unread count, EMMA'S CLOSET, and
   Settings on the right. A bottom bar of three glossy phone keys with icons: Closet, Mix & match, Saved looks; the current page is lit
   teal. One Settings page (grouped cards on aqua: My phone, Messages, My clothes), not in the Closet. It shows only settings that
   already work; add the others as they are built. The whole phone fits on screen, clear of the notch and home bar.
-- **B, daily messages**: one new message a day from a random piece, inside the app, also shown on the closed phone. No AI: about 100
+- **B, daily messages** (built): one new message a day from a random piece, inside the app, also shown on the closed phone. No AI: about 100
   short, funny, flirty lines with gaps for the piece's name. Only say things the app really knows. Favour pieces not worn lately and
   avoid repeats. The envelope opens the Messages page: display MESSAGES and 1 NEW; on the aqua screen a list, newest first, each with
   the piece in a small bronze arch and a bubble with its name and day. The newest is a dark dot-matrix bubble, the others pale. Below
@@ -97,10 +97,12 @@ wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore 
   It loads before `<main>`, so the app never flashes past; everything else it uses comes from later files. `<main>` and `<nav>` are inert
   under it. localStorage `outfit-app-flip` holds the last day it was opened, or "off" (Settings). A new message waits under the lid.
 - `messages.js`: `worn` is a sorted list of days ("2026-12-25", the phone's own time). "Wore this" is in Mix & match (all three pieces),
-  a saved look and a piece's form; tapping it again takes today off. A piece writes after 21 days unworn (counted from the day it was
-  added if never worn), then rests for 7. Today's message is in localStorage, not in backups. It never opens
-  by itself: `unread` puts the count on the envelope until its page is opened. The MISS ME? sign belongs to the piece that
-  wrote last, until it is worn. To try it: http://localhost:8000/?message shows a message straight away (only works on a computer).
+  a saved look and a piece's form; tapping it again takes today off. The daily
+  message comes from a random piece (longer unworn is likelier, recent writers rest) and a random true line from `lines.js`; no line
+  returns while it is in the list. `factsAbout()` decides what is true: add a fact there before writing a line that needs it.
+  The last 30 are in localStorage and in backups, as they were sent. "Wear it today" opens Mix & match with the piece locked; only
+  "Wore this" records a day. The MISS ME? sign is on the newest writer when it is 21 days unworn.
+  To try it: http://localhost:8000/?message writes a new one on every load (only works on a computer).
 - A look is `{ id, top, bottom, shoes, name, categories, addedAt }`: top/bottom/shoes are item ids, `categories` are category ids,
   and `id` is the three item ids joined, so the same outfit can't be saved twice. Changing its pieces therefore changes its id:
   `saveLook(look, old)` swaps them in one step and keeps its keys. `name` can be empty (shown as Look 01). Deleting an item deletes its looks.
@@ -108,7 +110,7 @@ wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore 
   whose look is gone or has left the category counts as empty. With all nine taken, a look is in the category without a key.
   The three starting categories are made only when the storage is created or upgraded, so deleted ones stay deleted.
 - `createOutfit(look)` draws a look at any size. `--hem` is the room under the top, smaller in small outfits.
-- A backup is one JSON file: `{ app: "outfit-app", version: 3, exportedAt, items, looks, categories }`.
+- A backup is one JSON file: `{ app: "outfit-app", version: 3, exportedAt, items, looks, categories, messages }`.
   Version 1 had no looks; version 2 had no categories or look names. Restoring adds or updates and never deletes (`mergeBackup()`). Keep old backups restorable.
 - Browser storage belongs to one web address. Moving to a new address (milestone 3) means
   backing up at the old one and restoring at the new one.

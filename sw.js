@@ -15,6 +15,7 @@ const FILES = [
   "app.js",
   "mix.js",
   "looks.js",
+  "lines.js",
   "messages.js",
   "tagging.js",
   "cutout.js",

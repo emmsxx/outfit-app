@@ -34,7 +34,7 @@ let page = "mix"; // the page that opens first
 function showPage() {
   const asked = location.hash.slice(1);
   page = Object.hasOwn(PAGES, asked) ? asked : "mix";
-  if (page === "message") renderMessage();
+  if (page === "message") renderMessages();
   if (page === "settings") {
     $("backup-message").textContent = "";
     drawDots($("settings-title"), "SETTINGS");
@@ -386,7 +386,7 @@ $("save-backup").addEventListener("click", async () => {
     return;
   }
   const exportedAt = new Date().toISOString();
-  const text = JSON.stringify({ app: "outfit-app", version: 3, exportedAt, items, looks, categories });
+  const text = JSON.stringify({ app: "outfit-app", version: 3, exportedAt, items, looks, categories, messages });
   const file = new File([text], `closet-backup-${exportedAt.slice(0, 10)}.json`, { type: "application/json" });
   try {
     // Phones that support it get the share sheet (Files, Drive…); everything else downloads.
@@ -434,6 +434,7 @@ $("restore-input").addEventListener("change", async (event) => {
   try {
     await db.save(mergeBackup(restored));
     await refresh();
+    restoreMessages(restored.messages);
     $("backup-message").textContent = `Restored ${contents(restored)}.`;
   } catch (error) {
     $("backup-message").textContent = storageMessage(error);
@@ -450,14 +451,19 @@ function readBackup(text) {
   if (!backupLooks.every((look) => isValidLook(look, ids))) throw new Error("Broken look");
   const backupCategories = backup.version < 3 ? [] : backup.categories; // added in version 3
   if (!backupCategories.every(isValidCategory)) throw new Error("Broken category");
+  const backupMessages = backup.messages ?? []; // added later
+  if (!backupMessages.every(isValidMessage)) throw new Error("Broken message");
   return {
     items: backup.items.map(({ id, photo, type, colour, style, addedAt, name, worn = [], season = "all year", description = "", cutout = null, show = "original" }) =>
       ({ id, photo, cutout, show, type, colour, style, season, name: name?.slice(0, PIECE_NAME_MAX), description: description.slice(0, DESCRIPTION_MAX), worn, addedAt })),
     looks: backupLooks.map(({ top, bottom, shoes, addedAt, name = "", categories: groups = [] }) =>
       ({ id: lookId({ top, bottom, shoes }), top, bottom, shoes, name: name.slice(0, NAME_MAX), categories: groups, addedAt })),
     categories: backupCategories.map(({ id, name, order, keys }) => ({ id, name: name.slice(0, NAME_MAX), order, keys: keys.slice(0, 9) })),
+    messages: backupMessages.map(({ day, item, name, text, line, answer = null }) => ({ day, item, name, text, line, answer })),
   };
 }
+
+const isDay = (day) => /^\d{4}-\d\d-\d\d$/.test(day) && !isNaN(Date.parse(day));
 
 function isValidLook(look, ids) {
   return Object.keys(TYPES).every((type) => ids.has(look[type])) && Number.isFinite(look.addedAt)
@@ -513,7 +519,7 @@ function isValidItem(item) {
     && (item.show === undefined || ["cutout", "original"].includes(item.show))
     && (item.season === undefined || SEASONS.includes(item.season)) // added in milestone 4
     && (item.name === undefined || typeof item.name === "string")
-    && (item.worn === undefined || (Array.isArray(item.worn) && item.worn.every((day) => /^\d{4}-\d\d-\d\d$/.test(day) && !isNaN(Date.parse(day)))))
+    && (item.worn === undefined || (Array.isArray(item.worn) && item.worn.every(isDay)))
     && (item.description === undefined || typeof item.description === "string")
     && Number.isFinite(item.addedAt);
 }
@@ -548,7 +554,7 @@ navigator.serviceWorker?.register("sw.js").catch((error) => console.warn("Offlin
 document.addEventListener("DOMContentLoaded", () => {
   showPage();
   refresh().then(() => {
-    if (location.hash === "#message") showPage(); // now that its piece is loaded
+    if (location.hash === "#message") showPage(); // now that the clothes are loaded
     checkMessages();
     renderCover();
   }, () => {

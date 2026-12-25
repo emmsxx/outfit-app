@@ -26,9 +26,9 @@ function renderCover() {
   // A different saved look each day, or else the outfit in Mix & match.
   const look = looks.length ? looks[Math.floor(Date.parse(todayIs()) / 864e5) % looks.length] : chosen;
   $("cover-screen").replaceChildren(...(piecesOf(look).length ? [createOutfit(look)] : []));
-  const news = message?.unread;
+  const news = countUnread();
   $("cover-envelope").toggleAttribute("hidden", !news);
-  drawDots($("cover-note"), news ? "1 NEW MESSAGE" : "WHAT TO WEAR?");
+  drawDots($("cover-note"), news ? `${news} NEW ${news === 1 ? "MESSAGE" : "MESSAGES"}` : "WHAT TO WEAR?");
 }
 
 function showCoverTime() {
