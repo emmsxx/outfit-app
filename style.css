@@ -6,21 +6,24 @@
 }
 
 :root {
+  /* The palette. Every page uses these names; don't add colours elsewhere. */
+  --raspberry: #c21870;   /* main buttons, headings, chosen filters: white text */
+  --bubblegum: #ff8ac6;   /* fine outlines and highlights: plum text */
+  --blush: #fbe0ed;       /* cards and dialogs */
+  --lilac: #e5d5f6;       /* bottom of the background */
+  --plum: #541436;        /* all other text, and the tab bar */
+  --silver: #dad8e3;      /* icons, dividers, secondary buttons */
+  --steel: #b29daf;       /* silver in shadow (silver mixed with plum), for thin metal edges */
   --pink: #ffd6ea;        /* top of the background; same as theme-color and the manifest */
-  --lilac: #e4d4fb;       /* bottom of the background */
-  --surface: #ffffff;
-  --frost: rgb(255 255 255 / 80%);
-  --text: #5a1040;
-  --muted: #7d3f64;
-  --hot: #e0218a;
-  --hot-deep: #b3126b;
-  --line: #ffa3d0;
-  --danger: #b0123f;
-  --candy: linear-gradient(#ffc2e0, #ff8cc6);
-  --chrome: linear-gradient(#ffffff, #e6e4ee 48%, #cfcbdc 52%, #f3f1f8);
-  --chrome-line: #b9b3cb;
-  --radius: 20px;
-  --tabs: calc(64px + env(safe-area-inset-bottom));
+
+  /* A soft shine laid over a colour. It stays faint behind the words so they are easy to read. */
+  --shine: linear-gradient(rgb(255 255 255 / 34%), rgb(255 255 255 / 9%) 32%, rgb(255 255 255 / 7%) 49%, transparent 51%);
+  --metal: linear-gradient(#fff, var(--silver) 50%, #cfcad8 51%, #eceaf1);
+  --divider: linear-gradient(90deg, transparent, var(--steel) 12%, #fff 34%, var(--silver) 50%, var(--steel) 72%, transparent);
+  --radius: 8px;
+  --edge: 16px;           /* space at the sides of the page */
+  --head: 80px;           /* header and the gap below it */
+  --tabs: calc(62px + env(safe-area-inset-bottom));
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -28,136 +31,164 @@
 
 html { background: var(--pink); }
 body {
+  position: relative;
   margin: 0 auto;
   max-width: 760px;
-  padding: calc(20px + env(safe-area-inset-top)) 20px calc(var(--tabs) + 16px);
-  color: var(--text);
-  font: 16px/1.5 ui-rounded, "Segoe UI", system-ui, sans-serif;
+  padding: calc(16px + env(safe-area-inset-top)) var(--edge) calc(var(--tabs) + 16px);
+  color: var(--plum);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-/* Its own layer, because iPhones don't support fixed background images */
+/* Its own layer, because iPhones don't support fixed background images.
+   The rhinestones are placed one by one: position / size. */
 body::before {
   content: "";
   position: fixed;
   z-index: -1;
   inset: 0;
-  background: url("art/sparkles.svg") center top, linear-gradient(var(--pink), var(--lilac));
+  background:
+    url("art/rhinestone.svg") 79% 13px / 11px,
+    url("art/rhinestone.svg") 73% 41px / 7px,
+    url("art/rhinestone.svg") 99.2% 31% / 9px,
+    url("art/rhinestone.svg") 0.8% 52% / 7px,
+    url("art/rhinestone.svg") 1.2% 57% / 11px,
+    url("art/rhinestone.svg") 98.6% 84% / 7px,
+    linear-gradient(var(--pink), var(--lilac));
+  background-repeat: no-repeat;
 }
 
-header { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-bottom: 16px; }
-h1, h2 { font-family: "Bagel Fat One", ui-rounded, system-ui, sans-serif; font-weight: 400; line-height: 1.2; }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 52px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  background: var(--divider) bottom / 100% 1px no-repeat;
+}
+/* The bubbly font is only for the logo */
 h1 {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 0;
-  color: var(--hot-deep);
-  font-size: clamp(1.25rem, 7vw, 1.75rem); /* fits beside Backup on small phones */
+  color: var(--raspberry);
+  font: 400 clamp(1.25rem, 7vw, 1.75rem)/1.2 "Bagel Fat One", system-ui, sans-serif;
   white-space: nowrap;
-  text-shadow: 0 2px 0 #fff;
+  text-shadow: 0 1px 0 #fff;
 }
 h1::after {
   content: "";
-  width: 32px;
-  height: 28px;
+  width: 27px;
+  height: 20px;
   background: url("art/butterfly.svg") center / contain no-repeat;
-  transform: rotate(12deg);
+  transform: translateY(-5px) rotate(14deg);
 }
-h2 { margin: 0 0 16px; color: var(--hot-deep); font-size: 1.4rem; }
-.muted { color: var(--muted); font-size: 0.9rem; }
-.error { color: var(--danger); font-weight: 600; margin: 0; }
+h2 { margin: 0 0 14px; color: var(--raspberry); font-size: 1.25rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+hr { width: 100%; height: 1px; margin: 16px 0; border: 0; background: var(--divider); }
+.muted { font-size: 0.875rem; }
+.error { color: var(--raspberry); font-weight: 600; margin: 0; }
 .error:empty { display: none; }
 
-/* Buttons: candy pills with a shine on top */
+/* Fine-line icons, drawn in the colour of the text around them */
+.icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Buttons: slim and glossy */
 button { font: inherit; color: inherit; cursor: pointer; }
-.button { min-height: 44px; padding: 8px 20px; border: 2px solid var(--hot); border-radius: 999px; }
-.button, .chips button, .chips span, nav a {
+.button {
   position: relative;
-  isolation: isolate; /* keeps the shine behind the words */
-  transition: scale 0.15s;
-}
-.button::before, .chips button::before, .chips span::before, nav [aria-current]::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 2px 9px auto;
-  height: 42%;
+  min-height: 40px;
+  padding: 6px 20px;
+  border: 1px solid var(--raspberry);
   border-radius: 999px;
-  background: linear-gradient(rgb(255 255 255 / 90%), rgb(255 255 255 / 20%));
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: filter 0.15s, scale 0.15s;
 }
-.button.primary {
-  background: var(--candy);
-  font-weight: 700;
-  box-shadow: 0 3px 0 var(--hot-deep), 0 6px 14px rgb(224 33 138 / 25%);
-}
-.button.quiet { background: var(--chrome); border-color: var(--chrome-line); font-weight: 600; }
-.button.danger { background: none; border-color: transparent; color: var(--danger); font-weight: 600; margin-right: auto; padding-left: 0; }
-.button.danger::before { display: none; }
+.button.primary { background: var(--shine), var(--raspberry); color: #fff; box-shadow: 0 1px 2px rgb(84 20 54 / 22%); }
+.button.quiet { background: var(--metal); border-color: var(--steel); }
+.button.danger { background: none; border-color: transparent; color: var(--raspberry); margin-right: auto; padding-left: 0; }
+.button.round { display: grid; place-items: center; flex: none; width: 38px; height: 38px; min-height: 0; padding: 0; color: var(--silver); }
+/* Slim buttons still get a finger-sized area to tap */
+.button::after, .chips button::after { content: ""; position: absolute; inset: -4px; }
 .button:disabled { opacity: 0.55; cursor: default; }
-.button:not(:disabled):active, .chips button:active, .chips label:active span, nav a:active, .arrow:not(:disabled):active {
-  scale: 1.04 0.9;
+@media (hover: hover) {
+  .button:not(:disabled):hover, .chips button:hover { filter: brightness(1.06); }
 }
+.button:not(:disabled):active, .chips button:active, .chips label:active span, .arrow:not(:disabled):active { scale: 0.97; }
 :focus-visible, input:focus-visible + span, #photo-picker:focus-within {
-  outline: 3px solid var(--hot-deep);
+  outline: 2px solid var(--plum);
   outline-offset: 2px;
 }
 
 #add {
   position: fixed;
-  bottom: calc(var(--tabs) + 16px);
+  z-index: 1;
+  bottom: calc(var(--tabs) + 14px);
   left: 50%;
   transform: translateX(-50%);
-  min-height: 52px;
-  padding: 0 32px;
+  min-height: 44px;
+  padding: 0 30px;
 }
 
 /* Chips: filters, type and style */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips button, .chips span {
+  position: relative;
   display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 36px;
   padding: 0 15px;
-  background: var(--surface);
-  border: 2px solid var(--line);
+  background: rgb(255 255 255 / 45%);
+  border: 1px solid var(--bubblegum);
   border-radius: 999px;
+  font-size: 0.9375rem;
   cursor: pointer;
+  transition: scale 0.15s;
 }
+.chips label span { min-height: 40px; }
 .chips [aria-pressed="true"], .chips input:checked + span {
-  background: var(--candy);
-  border-color: var(--hot);
+  background: var(--shine), var(--raspberry);
+  border-color: var(--raspberry);
+  color: #fff;
   font-weight: 600;
 }
 input[type="radio"], #photo-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 
 /* Closet */
-.empty { margin: 72px auto; max-width: 260px; text-align: center; color: var(--muted); }
-section > .empty { padding: 24px; background: var(--frost); border: 2px solid var(--line); border-radius: var(--radius); }
-#page-closet { padding-bottom: 76px; }
+.empty { margin: 72px auto; max-width: 280px; text-align: center; }
+section > .empty { padding: 24px; background: var(--blush); border: 1px solid var(--bubblegum); border-radius: var(--radius); }
+#page-closet { padding-bottom: 64px; }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-  gap: 16px;
-  margin: 20px 0 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
 .card {
+  display: block;
   width: 100%;
   padding: 0;
   overflow: hidden;
-  background: var(--surface);
-  border: 2px solid var(--line);
+  background: var(--blush);
+  border: 1px solid var(--bubblegum);
   border-radius: var(--radius);
-  box-shadow: 0 4px 12px rgb(224 33 138 / 14%);
   text-align: left;
 }
-.card img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #fff; }
-.card span { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 0.9rem; }
-.dot { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgb(90 16 64 / 35%); }
-
-/* Stickers need a tint behind them, or their white outline would disappear */
-.card img.sticker { object-fit: contain; background: #ffe6f3; }
-#open-cutouts { display: block; margin-top: 12px; }
+/* Cut-outs are square with even padding, so in a square space they fill about 85% of it */
+.card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.card img.sticker { object-fit: contain; }
+.card span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  background: var(--divider) top / 100% 1px no-repeat;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgb(84 20 54 / 45%); }
 
 /* Page tabs */
 nav {
@@ -166,31 +197,64 @@ nav {
   inset: auto 0 0;
   display: flex;
   justify-content: center;
-  gap: 4px;
   height: var(--tabs);
-  padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
-  background: var(--chrome);
-  border-top: 2px solid var(--line);
+  padding: 0 12px env(safe-area-inset-bottom);
+  background: linear-gradient(rgb(255 255 255 / 16%), rgb(255 255 255 / 4%) 49%, transparent 51%), var(--plum);
+  border-top: 1px solid var(--steel);
 }
 nav a {
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
+  gap: 1px;
   flex: 1;
   max-width: 160px;
-  border: 2px solid transparent;
-  border-radius: 999px;
-  color: var(--text);
-  font-size: 0.95rem;
+  color: var(--silver);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
   text-decoration: none;
 }
-nav [aria-current] { background: var(--candy); border-color: var(--hot); font-weight: 700; }
+nav [aria-current] { color: var(--bubblegum); font-weight: 600; }
+nav a:focus-visible { outline-color: var(--bubblegum); outline-offset: -4px; }
 
-/* Mix & match: a dress-up game screen in a chrome frame, between the header and the tabs */
+@media (min-width: 600px) {
+  .grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+}
+/* Laptops: the tabs move up beside the logo, and the closet uses the full width */
+@media (min-width: 900px) {
+  :root { --tabs: 12px; --head: 94px; --edge: 32px; }
+  body { max-width: 1280px; }
+  body::before { background-position: 38% 26px, 41.5% 58px, 98.8% 31%, 1% 52%, 1.6% 57%, 98.2% 84%, 0 0; }
+  header { height: 60px; padding-bottom: 14px; margin-bottom: 18px; }
+  h1 { font-size: 2rem; }
+  h1::after { width: 32px; height: 24px; }
+  nav {
+    position: absolute;
+    inset: 16px calc(var(--edge) + 62px) auto auto;
+    gap: 30px;
+    height: 46px;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  nav a { flex: none; display: flex; align-items: center; gap: 7px; color: var(--plum); font-size: 0.9375rem; letter-spacing: 0; border-block: 2px solid transparent; }
+  nav [aria-current] { color: var(--plum); border-bottom-color: var(--raspberry); }
+  nav a:focus-visible { outline-color: var(--plum); outline-offset: 2px; }
+  #page-closet { display: grid; grid-template-columns: 1fr auto; align-items: center; padding-bottom: 24px; }
+  #page-closet > .grid, #page-closet > .empty { grid-column: 1 / -1; }
+  #page-closet > #add { position: relative; grid-area: 1 / 2; bottom: auto; left: auto; transform: none; min-height: 40px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 20px; }
+  .card span { padding: 10px 12px; font-size: 0.875rem; }
+  #page-mix, #page-looks { max-width: 760px; margin: 0 auto; }
+}
+
+/* Mix & match, between the header and the tabs. Its frame, arrows and heart burst (and the Saved looks
+   layout) still have the older look; restyle them with the shared styles above. */
 #page-mix {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  height: calc(100dvh - 96px - env(safe-area-inset-top) - var(--tabs));
+  height: calc(100dvh - var(--head) - 16px - env(safe-area-inset-top) - var(--tabs));
   min-height: 440px;
 }
 #rows {
@@ -205,9 +269,9 @@ nav [aria-current] { background: var(--candy); border-color: var(--hot); font-we
   background: linear-gradient(#ffb3d9, #d5bbf7) padding-box, linear-gradient(135deg, #fff, #b9b3cb 30%, #fff 50%, #b9b3cb 75%, #f3f1f8) border-box;
   border: 5px solid transparent;
   border-radius: 28px;
-  box-shadow: 0 0 0 1px var(--chrome-line), 0 6px 16px rgb(224 33 138 / 20%);
+  box-shadow: 0 0 0 1px var(--steel), 0 6px 16px rgb(224 33 138 / 20%);
 }
-.row { position: relative; min-width: 0; background: #fff0f8; border-radius: 18px; }
+.row { position: relative; min-width: 0; background: var(--blush); border-radius: 18px; }
 .track {
   display: flex;
   height: 100%;
@@ -234,7 +298,7 @@ nav [aria-current] { background: var(--candy); border-color: var(--hot); font-we
 .slide.current { opacity: 1; }
 .slide img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .row .empty { display: grid; place-content: center; height: 100%; max-width: none; margin: 0; }
-.empty a { color: var(--hot-deep); font-weight: 600; }
+.empty a { color: var(--raspberry); font-weight: 600; }
 .arrow {
   position: absolute;
   top: calc(50% - 24px);
@@ -250,10 +314,10 @@ nav [aria-current] { background: var(--candy); border-color: var(--hot); font-we
 .arrow.previous { left: 1px; transform: scaleX(-1); }
 .arrow.next { right: 1px; }
 
-.heart { width: 22px; height: 22px; fill: #fff; stroke: var(--hot); stroke-width: 2; }
+.heart { width: 22px; height: 22px; fill: #fff; stroke: var(--raspberry); stroke-width: 2; }
 #heart { display: flex; align-items: center; gap: 8px; align-self: center; }
-#heart[aria-pressed="true"] { background: var(--candy); border-color: var(--hot); }
-#heart[aria-pressed="true"] .heart, .remove-look .heart { fill: var(--hot); stroke: var(--hot-deep); }
+#heart[aria-pressed="true"] { background: var(--shine), var(--bubblegum); border-color: var(--raspberry); }
+#heart[aria-pressed="true"] .heart, .remove-look .heart { fill: var(--raspberry); stroke: var(--raspberry); }
 
 /* A quick burst of hearts when a look is saved (mix.js) */
 .burst { position: absolute; z-index: -1; top: 50%; left: 50%; pointer-events: none; }
@@ -273,7 +337,7 @@ nav [aria-current] { background: var(--candy); border-color: var(--hot); font-we
 
 /* Saved looks */
 .look { position: relative; }
-.look .card { background: #fff0f8; display: grid; gap: 6px; padding: 12px 12px 44px; }
+.look .card { background: var(--blush); display: grid; gap: 6px; padding: 12px 12px 44px; }
 .look .card img, .look .card img.sticker { height: 104px; aspect-ratio: auto; object-fit: contain; background: none; }
 .remove-look {
   position: absolute;
@@ -294,19 +358,20 @@ dialog {
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   padding: 22px;
-  border: 3px solid var(--line);
-  border-radius: 28px;
-  background: linear-gradient(#fff, #fff0f8);
-  color: var(--text);
+  border: 1px solid var(--bubblegum);
+  border-radius: 14px;
+  background: var(--blush);
+  color: var(--plum);
 }
-dialog::backdrop { background: rgb(110 30 90 / 40%); }
+dialog::backdrop { background: rgb(84 20 54 / 50%); }
 form { display: grid; gap: 18px; }
 form h2 { margin: 0; }
 fieldset { position: relative; min-width: 0; margin: 0; padding: 0; border: 0; }
-legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
-#colour-name { font-weight: 400; color: var(--muted); }
+legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+#colour-name { font-weight: 400; color: inherit; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; }
 .stack { display: grid; gap: 12px; }
+.stack + .actions { margin-top: 20px; }
 
 #photo-picker {
   position: relative;
@@ -315,8 +380,8 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
   min-height: 150px;
   padding: 10px;
   gap: 8px;
-  background: #ffe6f3;
-  border: 2px dashed var(--hot);
+  background: rgb(255 255 255 / 45%);
+  border: 1px dashed var(--raspberry);
   border-radius: var(--radius);
   font-weight: 600;
   cursor: pointer;
@@ -325,8 +390,8 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
 
 #colours { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; }
 #colours label { display: grid; place-items: center; height: 44px; cursor: pointer; }
-#colours span { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgb(90 16 64 / 35%); }
-#colours input:checked + span { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--hot); }
+#colours span { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgb(84 20 54 / 35%); }
+#colours input:checked + span { box-shadow: 0 0 0 3px var(--blush), 0 0 0 5px var(--raspberry); }
 
 #cutout-tools { display: grid; justify-items: center; gap: 10px; }
 #crop-area { position: relative; width: fit-content; margin: 0 auto; overflow: hidden; border-radius: 12px; touch-action: none; }
@@ -334,15 +399,15 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
 #crop-box {
   position: absolute;
   border: 2px solid #fff;
-  box-shadow: 0 0 0 2px var(--hot), 0 0 0 2000px rgb(60 10 45 / 55%);
+  box-shadow: 0 0 0 2px var(--raspberry), 0 0 0 2000px rgb(60 10 45 / 55%);
   cursor: move;
 }
-#crop-box i { position: absolute; width: 44px; height: 44px; border: 0 solid var(--hot); }
+#crop-box i { position: absolute; width: 44px; height: 44px; border: 0 solid var(--raspberry); }
 #crop-box [data-edges="nw"] { top: 0; left: 0; border-width: 6px 0 0 6px; cursor: nwse-resize; }
 #crop-box [data-edges="ne"] { top: 0; right: 0; border-width: 6px 6px 0 0; cursor: nesw-resize; }
 #crop-box [data-edges="sw"] { bottom: 0; left: 0; border-width: 0 0 6px 6px; cursor: nesw-resize; }
 #crop-box [data-edges="se"] { bottom: 0; right: 0; border-width: 0 6px 6px 0; cursor: nwse-resize; }
-progress { width: 100%; height: 14px; accent-color: var(--hot); }
+progress { width: 100%; height: 14px; accent-color: var(--raspberry); }
 
 #tagging { display: grid; justify-items: center; gap: 8px; text-align: center; }
 #tagging p { margin: 0; }
@@ -352,10 +417,10 @@ progress { width: 100%; height: 14px; accent-color: var(--hot); }
   width: 100%;
   min-height: 44px;
   padding: 8px 14px;
-  border: 2px solid var(--line);
-  border-radius: 14px;
-  background: #fff;
-  color: var(--text);
+  border: 1px solid var(--bubblegum);
+  border-radius: var(--radius);
+  background: rgb(255 255 255 / 60%);
+  color: var(--plum);
   font: inherit;
   font-weight: 400;
 }
@@ -371,9 +436,9 @@ progress { width: 100%; height: 14px; accent-color: var(--hot); }
   max-width: calc(100vw - 40px);
   margin: 0;
   padding: 9px 18px;
-  border: 2px solid #fff;
+  border: 1px solid var(--silver);
   border-radius: 999px;
-  background: var(--hot-deep);
+  background: var(--raspberry);
   color: #fff;
   font-weight: 600;
   opacity: 0;

@@ -261,10 +261,10 @@ $("add").addEventListener("click", () => openForm());
 
 /* ---------- Backup ---------- */
 
-$("open-backup").addEventListener("click", () => {
+$("open-settings").addEventListener("click", () => {
   $("backup-message").textContent = "";
   showLastBackup();
-  $("backup-dialog").showModal();
+  $("settings-dialog").showModal();
 });
 
 function showLastBackup() {

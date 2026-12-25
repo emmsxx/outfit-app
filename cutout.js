@@ -511,6 +511,7 @@ $("crop-dialog").addEventListener("close", () => {
 let converting = false;
 
 $("open-cutouts").addEventListener("click", () => {
+  $("settings-dialog").close();
   $("convert-message").textContent = "";
   showModelChoice();
   showConvertCount();

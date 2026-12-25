@@ -1,14 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 56">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 36">
   <defs>
-    <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9fd0"/><stop offset="1" stop-color="#c9a4f5"/></linearGradient>
+    <linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#dad8e3"/><stop offset=".6" stop-color="#a893a8"/><stop offset=".75" stop-color="#f4f3f8"/><stop offset="1" stop-color="#b29daf"/></linearGradient>
     <g id="wing">
-      <path d="M31 27C27 12 14 3 6 7c-7 4-3 20 9 22 6 1 12 0 16-2Z"/>
-      <path d="M31 28c-8 0-18 4-17 13 1 8 12 9 15 0 1-4 2-9 2-13Z"/>
+      <path d="M23.300 18C21 9.500 12.500 2 2.500 2.500 2 10 7.500 17.500 22.800 19.500Z" fill="url(#s)"/>
+      <path d="M22.800 20C14.500 18.800 8.500 22 9 27.500c.3 3.500 2.600 6 4 7 .4-2.400 1.600-3.200 3.600-4C20 29 22.600 25 23.200 21Z" fill="url(#s)"/>
+      <path d="M22.500 18.500C16 13.500 10 8.500 5 5M22.500 18.800C16 16.500 10.500 13.500 5.500 10.500M22.300 20.800C18 22.500 14.500 25.500 12.500 29" fill="none" stroke-width=".35" opacity=".6"/>
     </g>
   </defs>
-  <g fill="url(#w)" stroke="#e0218a" stroke-width="2.5" stroke-linejoin="round">
-    <use href="#wing"/><use href="#wing" transform="matrix(-1 0 0 1 64 0)"/>
+  <g stroke="#7d5a70" stroke-width=".8" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#wing"/><use href="#wing" transform="matrix(-1 0 0 1 48 0)"/>
+    <path d="M24 14.500C23.500 10 21.500 7 19 5.500M24 14.500c.5-4.500 2.500-7.500 5-9" fill="none" stroke-width=".7"/>
+    <path d="M24 13.500c1 2 1 10-0 14-1-4-1-12 0-14Z" fill="#541436" stroke="#541436" stroke-width=".6"/>
   </g>
-  <g fill="#fff" opacity=".85"><circle cx="13" cy="15" r="3.5"/><circle cx="51" cy="15" r="3.5"/><circle cx="21" cy="38" r="2.5"/><circle cx="43" cy="38" r="2.5"/></g>
-  <path d="M32 20v24M32 20c-1-6-4-10-8-12M32 20c1-6 4-10 8-12" fill="none" stroke="#8a1259" stroke-width="3" stroke-linecap="round"/>
 </svg>

@@ -18,7 +18,7 @@ const FILES = [
   "cutout-worker.js",
   "manifest.webmanifest",
   "fonts/bagel-fat-one-latin.woff2",
-  "art/sparkles.svg",
+  "art/rhinestone.svg",
   "art/butterfly.svg",
   "art/heart.svg",
   "art/heart-arrow.svg",

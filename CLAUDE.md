@@ -14,16 +14,24 @@ no build step) that will be added to the owner's phone home screen. Photos are s
 
 ## Rules
 
-- Style: light pink Y2K, cute and fun, like an early 2000s flip phone or a dress-up game.
-  - Background: baby pink fading to soft lilac with a few small sparkles.
-  - Buttons: glossy candy pills with a shine on top that squish when tapped. Secondary ones are silver chrome.
-  - Cards: white or frosted, rounded, pink outline. Accents: hot pink, lilac, a touch of chrome, and
-    small hearts, stars and butterflies.
-  - Headings use Bagel Fat One (`fonts/`, open licence). All other text uses the phone's own plain font.
+- Style: grown-up, glossy early 2000s fashion, like a celebrity magazine or a lingerie shop's website from 2004.
+  Flirty, sleek and expensive-looking. **Never childish**: no cartoon art, rainbow borders, thick outlines or big hearts.
+  - Colours, as variables at the top of `style.css`: raspberry `#C21870`, bubblegum `#FF8AC6`, blush `#FBE0ED`,
+    lilac `#E5D5F6`, plum `#541436`, silver `#DAD8E3`. White text on raspberry, plum text on bubblegum. Use nothing else,
+    apart from white and shades of these for shine and metal, and `--pink` at the top of the background gradient.
+  - Buttons: slim glossy pills, 1px border, soft shine (`--shine`), almost no shadow. Secondary ones are silver (`--metal`).
+  - Cards: blush, 1px bubblegum outline, `--radius` corners, two per row on a phone. Cut-outs fill about 85% of a square
+    picture area. Small label with the colour dot.
+  - Details: a few tiny rhinestones scattered unevenly, thin metallic dividers (`--divider`), fine-line icons (`.icon`).
+  - The logo is Bagel Fat One (`fonts/`, open licence) in raspberry with a small silver butterfly. Everything else uses
+    the phone's own plain font.
   - Uncluttered: decorate edges and background, never on top of clothes photos.
   - Text must be easy to read (contrast 4.5:1 or better). Respect the reduced motion setting.
-  - Decorations are original art in `art/`. No brand logos or characters. Fonts are stored in the project.
+  - Decorations are original art in `art/`. No brand names, logos or characters. Fonts are stored in the project.
   - The top bar colour (`theme-color` in `index.html`, and `manifest.webmanifest`) matches `--pink` in `style.css`.
+  - The Closet page and everything shared (header, tabs, buttons, cards, dialogs) have this look. **Still in the older look:**
+    the Mix & match frame, heart arrows and heart burst, the Saved looks layout, and the home screen icon.
+  - Backup, Restore and Cut-out stickers are in the Settings dialog, opened by the icon in the header.
 - **Never put API keys in the code.** This includes files the browser downloads and anything committed to git.
 - Phone first; it should still work on a computer.
 
@@ -50,6 +58,9 @@ no build step) that will be added to the owner's phone home screen. Photos are s
 - The scripts share one global scope, so two functions with the same name silently replace each other. Check first.
 - `sw.js`: offline use. Each online open fetches the newest files first, falling back to the saved
   copy when offline or slow. **Add every new app file to `FILES` in `sw.js`.**
+  Never delete a file that was in `FILES` in the version people already have: their copy then fails to update and
+  shows the old app once more. Take it out of `FILES` first and delete it in a later release
+  (`art/sparkles.svg` is waiting for this).
 - `manifest.webmanifest` and `icons/`: the name and icon on the home screen.
 - A look is `{ id, top, bottom, shoes, addedAt }`, where top/bottom/shoes are item ids and `id` is
   those three joined, so the same outfit can't be saved twice. Deleting an item deletes its looks.
