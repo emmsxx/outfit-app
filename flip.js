@@ -74,9 +74,4 @@ addEventListener("keydown", (event) => {
 document.addEventListener("DOMContentLoaded", () => {
   renderCover();
   if (!cover.hidden) $("flip-open").focus({ preventScroll: true, focusVisible: false });
-  $("flip-on").checked = localStorage.getItem(FLIP_KEY) !== "off";
-  $("flip-on").addEventListener("change", (event) => {
-    if (event.target.checked) localStorage.removeItem(FLIP_KEY);
-    else localStorage.setItem(FLIP_KEY, "off");
-  });
 });

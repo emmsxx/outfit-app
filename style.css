@@ -335,6 +335,28 @@ nav a:focus-visible, .bar-key:focus-visible { outline-color: #fff; outline-offse
   45% { transform: scale(1) rotate(10deg); }
 }
 
+/* Night: a dusk view behind the glass and bulbs around the arch. night.js decides when */
+.night {
+  position: absolute;
+  inset: 8px 8px 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 60% 48% at 50% 48%, rgb(255 226 206 / 30%), transparent),
+    url("art/night-hills.svg") bottom / 100% auto no-repeat,
+    url("art/night-sky.svg") top / 100% auto no-repeat,
+    linear-gradient(#0d3238, #24535a 38%, #7a6670 62%, #c78f88 78%);
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+#bulbs { position: absolute; inset: 12px calc(var(--side) + 4px) auto; aspect-ratio: 2; opacity: 0; transition: opacity 0.9s; }
+#bulbs i { position: absolute; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: radial-gradient(circle, #fff, #ffe9b8 55%, #ffce85); box-shadow: 0 0 5px 2px rgb(255 214 140 / 75%), 0 0 13px 5px rgb(255 190 110 / 35%); }
+[data-night] :is(.night, #bulbs) { opacity: 1; }
+[data-night] #page-mix .screen { background-color: #8b5c50; background-blend-mode: multiply; }
+/* A soft light around the clothes, so dark ones stand out too */
+[data-night] .slide.current img { filter: drop-shadow(0 0 7px rgb(255 240 222 / 55%)); }
+[data-night] :is(#mix-empty p, .row .empty) { color: var(--pink-light); }
+[data-night] .row .empty a { color: var(--aqua); }
+
 /* Three polished segments */
 .hinge {
   flex: none;
@@ -699,6 +721,7 @@ nav a:focus-visible, .bar-key:focus-visible { outline-color: #fff; outline-offse
 /* A phone held sideways: the time, the look and the buttons matter most */
 @media (max-height: 480px) {
   .camera, .cover-name { display: none; }
+  #bulbs i:nth-last-child(-n + 4) { display: none; }
   #lid { padding-top: 8px; }
   .outer-display { margin: 0 0 8px; }
 }

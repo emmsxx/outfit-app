@@ -303,13 +303,6 @@ $("not-today").addEventListener("click", () => {
   toast("Maybe tomorrow, then");
 });
 
-$("daily-on").checked = localStorage.getItem(DAILY_KEY) !== "off";
-$("daily-on").addEventListener("change", (event) => {
-  if (event.target.checked) localStorage.removeItem(DAILY_KEY);
-  else localStorage.setItem(DAILY_KEY, "off");
-  checkMessages();
-});
-
 // Adds the messages from a backup. They have been read before, so they don't count as new.
 function restoreMessages(restored) {
   const known = new Set(messages.map(({ day, text }) => `${day} ${text}`));

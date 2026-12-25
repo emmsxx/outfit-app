@@ -78,7 +78,8 @@
       <div class="bezel">
         <div class="screen">
           <i class="shutter left"></i><i class="shutter right"></i>
-          <div class="window"><div id="glints" aria-hidden="true"></div></div>
+          <div class="window"><i class="night"></i><div id="glints" aria-hidden="true"></div></div>
+          <div id="bulbs" aria-hidden="true"></div>
           <i class="sill"></i>
           <div id="rows"></div>
           <div id="mix-empty" hidden>
@@ -124,6 +125,8 @@
         <div class="screen glass settings">
           <h2>My phone</h2>
           <div class="settings-card">
+            <label><span id="night-label">Night window</span><small>Every evening from 5pm</small><input type="checkbox" id="night-on" role="switch" aria-labelledby="night-label"></label>
+            <div><span>See the night window</span><small>At any time of day</small><button type="button" id="night-preview" class="button quiet">Preview</button></div>
             <label><span id="flip-label">Flip open</span><small>Closed phone, first time each day</small><input type="checkbox" id="flip-on" role="switch" aria-labelledby="flip-label"></label>
           </div>
           <h2>Messages</h2>
@@ -396,6 +399,7 @@
   <script src="looks.js"></script>
   <script src="lines.js"></script>
   <script src="messages.js"></script>
+  <script src="night.js"></script>
   <script src="tagging.js"></script>
   <script src="cutout.js"></script>
 </body>

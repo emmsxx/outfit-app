@@ -386,7 +386,7 @@ $("save-backup").addEventListener("click", async () => {
     return;
   }
   const exportedAt = new Date().toISOString();
-  const text = JSON.stringify({ app: "outfit-app", version: 3, exportedAt, items, looks, categories, messages });
+  const text = JSON.stringify({ app: "outfit-app", version: 3, exportedAt, items, looks, categories, messages, settings: allSwitches() });
   const file = new File([text], `closet-backup-${exportedAt.slice(0, 10)}.json`, { type: "application/json" });
   try {
     // Phones that support it get the share sheet (Files, Drive…); everything else downloads.
@@ -435,6 +435,7 @@ $("restore-input").addEventListener("change", async (event) => {
     await db.save(mergeBackup(restored));
     await refresh();
     restoreMessages(restored.messages);
+    restoreSwitches(restored.settings);
     $("backup-message").textContent = `Restored ${contents(restored)}.`;
   } catch (error) {
     $("backup-message").textContent = storageMessage(error);
@@ -460,6 +461,7 @@ function readBackup(text) {
       ({ id: lookId({ top, bottom, shoes }), top, bottom, shoes, name: name.slice(0, NAME_MAX), categories: groups, addedAt })),
     categories: backupCategories.map(({ id, name, order, keys }) => ({ id, name: name.slice(0, NAME_MAX), order, keys: keys.slice(0, 9) })),
     messages: backupMessages.map(({ day, item, name, text, line, answer = null }) => ({ day, item, name, text, line, answer })),
+    settings: backup.settings,
   };
 }
 

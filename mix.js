@@ -367,7 +367,7 @@ $("save-look").addEventListener("click", () => {
 function mixPrompt() {
   if (editingLook) return `EDIT ${lookName(editingLook)}`.slice(0, 13).trim().toUpperCase();
   if (waitingKey) return `FOR ${findCategory(waitingKey.category)?.name ?? ""}`.slice(0, 13).trim().toUpperCase();
-  return "WHAT TO WEAR?";
+  return isNight() ? "NIGHT OUT" : "WHAT TO WEAR?";
 }
 
 // Left and right change the piece; up and down change the row.

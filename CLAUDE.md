@@ -37,12 +37,12 @@ wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore 
   Settings on the right. A bottom bar of three glossy phone keys with icons: Closet, Mix & match, Saved looks; the current page is lit
   teal. One Settings page (grouped cards on aqua: My phone, Messages, My clothes), not in the Closet. It shows only settings that
   already work; add the others as they are built. The whole phone fits on screen, clear of the notch and home bar.
-- **B, daily messages** (built): one new message a day from a random piece, inside the app, also shown on the closed phone. No AI: about 100
+- **B, daily messages** (done): one new message a day from a random piece, inside the app, also shown on the closed phone. No AI: about 100
   short, funny, flirty lines with gaps for the piece's name. Only say things the app really knows. Favour pieces not worn lately and
   avoid repeats. The envelope opens the Messages page: display MESSAGES and 1 NEW; on the aqua screen a list, newest first, each with
   the piece in a small bronze arch and a bubble with its name and day. The newest is a dark dot-matrix bubble, the others pale. Below
   the hinge: Wear it today (teal) and Not today (pale pink). Keep the last 30. Settings gets "Daily message, One from a random piece".
-- **C, night window**: from 5pm to 6am by the phone's own clock: the view through the Mix & match window becomes a dusk sky (deep teal
+- **C, night window** (built): from 5pm to 6am by the phone's own clock: the view through the Mix & match window becomes a dusk sky (deep teal
   to rose) with a moon, small stars, hills, cypresses and a little lit house, and warm bulbs around the arch. Display: NIGHT OUT.
   Clothes stay easy to see. An on/off setting ("Night window, Every evening from 5pm") and a preview button.
 - **D, cases and charms**: a page opened from "Case and charm, Change" in Settings. Display: MY PHONE and the case's name; the closed phone
@@ -103,6 +103,9 @@ wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore 
   The last 30 are in localStorage and in backups, as they were sent. "Wear it today" opens Mix & match with the piece locked; only
   "Wore this" records a day. The MISS ME? sign is on the newest writer when it is 21 days unworn.
   To try it: http://localhost:8000/?message writes a new one on every load (only works on a computer).
+- `night.js`: `updateNight()` sets `data-night` on `<body>` from the phone's clock; the preview lasts until they leave Mix & match.
+  The scene is `art/night-sky.svg` (top) and `art/night-hills.svg` (bottom). The file also holds every on/off switch in Settings
+  (`SWITCHES`, stored as "off"): add new ones there and they are backed up too.
 - A look is `{ id, top, bottom, shoes, name, categories, addedAt }`: top/bottom/shoes are item ids, `categories` are category ids,
   and `id` is the three item ids joined, so the same outfit can't be saved twice. Changing its pieces therefore changes its id:
   `saveLook(look, old)` swaps them in one step and keeps its keys. `name` can be empty (shown as Look 01). Deleting an item deletes its looks.
@@ -110,7 +113,7 @@ wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore 
   whose look is gone or has left the category counts as empty. With all nine taken, a look is in the category without a key.
   The three starting categories are made only when the storage is created or upgraded, so deleted ones stay deleted.
 - `createOutfit(look)` draws a look at any size. `--hem` is the room under the top, smaller in small outfits.
-- A backup is one JSON file: `{ app: "outfit-app", version: 3, exportedAt, items, looks, categories, messages }`.
+- A backup is one JSON file: `{ app: "outfit-app", version: 3, exportedAt, items, looks, categories, messages, settings }`.
   Version 1 had no looks; version 2 had no categories or look names. Restoring adds or updates and never deletes (`mergeBackup()`). Keep old backups restorable.
 - Browser storage belongs to one web address. Moving to a new address (milestone 3) means
   backing up at the old one and restoring at the new one.
