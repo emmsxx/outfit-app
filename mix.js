@@ -164,8 +164,9 @@ async function measure(picture) {
   return { x: left / side, y: top / side, w: (right - left) / side, h: (bottom - top) / side };
 }
 
-async function fit(slide) {
-  const image = slide?.querySelector("img.sticker:not(.fitted)");
+// Works on whatever holds one picture: a slide here, or an arch in the closet.
+async function fit(holder) {
+  const image = holder?.querySelector("img.sticker:not(.fitted)");
   if (!image) return;
   const found = await findEdges(image.src).catch(() => null);
   if (!found) return; // it still shows, just with its usual padding

@@ -16,26 +16,42 @@
 <body ontouchstart="" data-page="mix"> <!-- lets iPhones show the button squish -->
   <header>
     <h1 id="page-title">Emma's closet</h1>
-    <button type="button" id="open-settings" class="button primary round" aria-label="Settings">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8M17 8h3M4 16h3M12 16h8"/><circle cx="14.5" cy="8" r="2.500"/><circle cx="9.500" cy="16" r="2.500"/></svg>
-    </button>
   </header>
 
   <main>
-    <section id="page-closet" hidden>
-      <div id="filters" class="chips" role="group" aria-label="Show">
-        <button type="button" data-filter="all" aria-pressed="true">All</button>
-        <button type="button" data-filter="top" aria-pressed="false">Tops</button>
-        <button type="button" data-filter="bottom" aria-pressed="false">Bottoms</button>
-        <button type="button" data-filter="shoes" aria-pressed="false">Shoes</button>
+    <!-- The same phone, with the closet as a wall of lit arches on its screen -->
+    <section id="page-closet" class="phone-page" aria-label="Closet" hidden>
+      <p class="nameplate">Emma's closet</p>
+      <div class="display"><svg id="closet-title" role="img"></svg><svg id="closet-count" role="img"></svg></div>
+      <div class="bezel">
+        <div class="screen wall-screen">
+          <div id="search-bar" role="search" hidden>
+            <input type="search" id="search" placeholder="Try jeans, black or summer" aria-label="Search your closet" autocomplete="off" enterkeyhint="search">
+            <button type="button" id="search-close" aria-label="Close search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          </div>
+          <div id="wall" tabindex="-1">
+            <p id="empty" hidden></p>
+            <ul id="grid"></ul>
+          </div>
+        </div>
       </div>
-      <p id="empty" class="empty" hidden></p>
-      <ul id="grid" class="grid"></ul>
-      <button type="button" id="add" class="button primary">Add a piece</button>
+      <i class="hinge"></i>
+      <div class="controls">
+        <div id="filters" class="key-row" role="group" aria-label="Show">
+          <button type="button" class="key" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="key" data-filter="top" aria-pressed="false">Tops</button>
+          <button type="button" class="key" data-filter="bottom" aria-pressed="false">Bottoms</button>
+          <button type="button" class="key" data-filter="shoes" aria-pressed="false">Shoes</button>
+        </div>
+        <button type="button" id="open-search" class="key left" aria-expanded="false" aria-controls="search-bar">Search</button>
+        <button type="button" id="add" class="key big">Add piece</button>
+        <button type="button" id="open-settings" class="key right">Settings</button>
+      </div>
+      <p id="closet-status" class="sr-only" role="status"></p>
     </section>
 
     <!-- A flip phone: the page itself is the phone, with the outfit in an arched window on its screen -->
-    <section id="page-mix" aria-label="Mix &amp; match">
+    <section id="page-mix" class="phone-page" aria-label="Mix &amp; match">
       <p class="nameplate">Emma's closet</p>
       <div class="display"><svg id="display-left" role="img"></svg><svg id="display-right" role="img"></svg></div>
       <div class="bezel">
@@ -52,10 +68,10 @@
       </div>
       <i class="hinge"></i>
       <div class="controls">
-        <button type="button" id="undo" class="key" disabled>Undo</button>
-        <button type="button" id="shuffle" class="key">Shuffle</button>
-        <button type="button" id="save-look" class="key" aria-pressed="false">Save</button>
-        <div class="locks" role="group" aria-label="Lock a piece">
+        <button type="button" id="undo" class="key left" disabled>Undo</button>
+        <button type="button" id="shuffle" class="key big">Shuffle</button>
+        <button type="button" id="save-look" class="key right" aria-pressed="false">Save</button>
+        <div class="locks key-row" role="group" aria-label="Lock a piece">
           <button type="button" class="key lock" data-lock="top" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM12 14.500v2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Top</span></button>
           <button type="button" class="key lock" data-lock="bottom" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM12 14.500v2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Bottom</span></button>
           <button type="button" class="key lock" data-lock="shoes" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM12 14.500v2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Shoes</span></button>
@@ -163,7 +179,7 @@
   </dialog>
 
   <dialog id="cutouts-dialog" aria-labelledby="cutouts-title">
-    <h2 id="cutouts-title">Cut-out stickers</h2>
+    <h2 id="cutouts-title">Cut-out options</h2>
     <p>Turn your photos into stickers. It all happens on this device, and your original photos are always kept.</p>
     <fieldset id="model-choice" class="chips">
       <legend>Cut-out maker</legend>
@@ -229,7 +245,7 @@
     <p id="backup-message" role="status"></p>
     <hr>
     <div class="stack">
-      <button type="button" id="open-cutouts" class="button quiet">Cut-out stickers</button>
+      <button type="button" id="open-cutouts" class="button quiet">Cut-out options</button>
     </div>
     <div class="actions">
       <button type="button" class="button quiet" data-close>Close</button>

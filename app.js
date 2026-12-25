@@ -39,7 +39,7 @@ function showPage() {
   }
   document.body.dataset.page = page;
   $("page-title").textContent = document.title = PAGES[page];
-  document.querySelector("meta[name=theme-color]").content = page === "mix" ? "#4a2a1e" : "#e2f3ef";
+  document.querySelector("meta[name=theme-color]").content = page === "looks" ? "#e2f3ef" : "#4a2a1e";
   scrollTo(0, 0);
   document.body.scrollTop = 0; // on a laptop the phone shape scrolls, not the window
 }
@@ -57,14 +57,67 @@ async function refresh() {
   renderLooks();
 }
 
+let search = "";
+
 function render() {
-  const shown = items.filter((item) => filter === "all" || item.type === filter);
-  $("grid").replaceChildren(...shown.map(createCard));
+  const words = search.toLowerCase().match(/[\p{L}\p{N}-]+/gu) ?? [];
+  const shown = items.filter((item) => (filter === "all" || item.type === filter) && matches(item, words));
+  const niches = shown.map(createNiche);
+  arrange(shown, niches);
+  nearby.disconnect();
+  $("grid").replaceChildren(...niches);
+  for (const niche of niches) nearby.observe(niche);
+
+  const count = `${shown.length} ${shown.length === 1 ? "piece" : "pieces"}`;
+  drawDots($("closet-title"), "MY CLOSET");
+  drawDots($("closet-count"), count.toUpperCase());
   $("empty").hidden = shown.length > 0;
-  $("empty").textContent = items.length
-    ? "Nothing here yet."
-    : "Your closet is empty. Add your first piece to get started.";
+  $("empty").textContent = !items.length ? "Your closet is empty. Add your first piece to get started."
+    : words.length ? "Nothing matches that. Try another word." : "Nothing here yet.";
+  return count;
 }
+
+// Every word has to be found somewhere: "black dressy top" or "summer skirt".
+function matches(item, words) {
+  if (!words.length) return true;
+  const text = [item.description, item.colour, TYPES[item.type], PLURALS[item.type], item.style, item.season ?? "all year"]
+    .join(" ").toLowerCase();
+  return words.every((word) => text.includes(word));
+}
+
+/* The wall: two columns of arches with different heights. Everything is measured in hundredths of the
+   wall's width, so the places are known before any picture has loaded. */
+const ARCH_HEIGHTS = { top: 42, bottom: 66, shoes: 32 };
+const ARCH_EXTRA = 14; // the shelf, the caption and the gap below them
+
+function arrange(shown, niches) {
+  const columns = [1, 5]; // the second column starts a little lower
+  shown.forEach((item, i) => {
+    // A small difference between pieces of the same type. It comes from the id, so a piece keeps its height.
+    const height = ARCH_HEIGHTS[item.type] + [...item.id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 3 * 4;
+    const column = columns[1] < columns[0] ? 1 : 0;
+    niches[i].style.gridArea = `${columns[column]} / ${column + 1} / span ${height + ARCH_EXTRA}`;
+    niches[i].style.setProperty("--height", height);
+    columns[column] += height + ARCH_EXTRA;
+  });
+}
+
+// Pictures are added as their arch comes near, and taken away again when it is far off, so a big closet
+// doesn't fill the phone's memory.
+const nearby = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) {
+    const arch = target.querySelector(".arch");
+    if (!isIntersecting) arch.replaceChildren();
+    else if (!arch.firstChild) {
+      const item = items.find(({ id }) => id === target.dataset.id);
+      if (!item) continue;
+      const image = createPicture(item);
+      image.alt = "";
+      arch.append(image);
+      fit(arch).finally(() => image.classList.add("ready"));
+    }
+  }
+}, { root: $("wall"), rootMargin: "100% 0px" });
 
 // The picture to show for a piece: its cut-out, unless they prefer the original.
 function createPicture(item) {
@@ -76,27 +129,26 @@ function createPicture(item) {
   return image;
 }
 
-function createCard(item) {
-  const image = createPicture(item);
-  image.alt = "";
-  image.loading = "lazy";
-
-  const dot = document.createElement("i");
-  dot.className = "dot";
-  dot.style.background = COLOURS[item.colour];
-
+function createNiche(item) {
+  const arch = document.createElement("span");
+  arch.className = "arch";
+  const shelf = document.createElement("i");
+  shelf.className = "shelf";
   const caption = document.createElement("span");
-  caption.append(dot, `${TYPES[item.type]}, ${STYLES[item.style].toLowerCase()}`);
+  caption.className = "caption";
+  const name = `${item.colour} ${pieceName(item)}`;
+  caption.textContent = capital(name);
 
-  const card = document.createElement("button");
-  card.type = "button";
-  card.className = "card";
-  card.setAttribute("aria-label", `Edit ${item.colour} ${item.style} ${item.type}`);
-  card.append(image, caption);
-  card.addEventListener("click", () => openForm(item));
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "niche";
+  button.setAttribute("aria-label", `Edit ${item.description || `${name}, ${item.style}`}`);
+  button.append(arch, shelf, caption);
+  button.addEventListener("click", () => openForm(item));
 
   const entry = document.createElement("li");
-  entry.append(card);
+  entry.dataset.id = item.id;
+  entry.append(button);
   return entry;
 }
 
@@ -107,7 +159,39 @@ $("filters").addEventListener("click", (event) => {
   for (const button of $("filters").children) {
     button.setAttribute("aria-pressed", button.dataset.filter === filter);
   }
-  render();
+  showFromTop();
+});
+
+function showFromTop() {
+  $("closet-status").textContent = render();
+  $("wall").scrollTop = 0;
+}
+
+function openSearch(open) {
+  $("search-bar").hidden = !open;
+  $("open-search").setAttribute("aria-expanded", open);
+  if (open) $("search").focus();
+  else {
+    $("search").value = "";
+    if (search) {
+      search = "";
+      showFromTop();
+    }
+    $("open-search").focus();
+  }
+}
+$("open-search").addEventListener("click", () => openSearch($("search-bar").hidden));
+$("search-close").addEventListener("click", () => openSearch(false));
+$("search").addEventListener("input", () => {
+  search = $("search").value;
+  showFromTop();
+});
+$("search").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") $("search").blur(); // puts the phone's keyboard away
+  if (event.key === "Escape") {
+    event.preventDefault();
+    openSearch(false);
+  }
 });
 
 /* ---------- Add and edit ---------- */

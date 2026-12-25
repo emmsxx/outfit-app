@@ -22,30 +22,37 @@ no build step) that will be added to the owner's phone home screen. Photos are s
   - Phone first. On a laptop, keep the phone shape centred (`--phone` wide). Fast, and works offline.
   - Text must be easy to read (contrast 4.5:1 or better). Respect the reduced motion setting. Never decorate on top of clothes.
   - `theme-color` in `index.html` and `showPage()` matches the top of each page; `manifest.webmanifest` uses chocolate.
-  - Closet and the dialogs have no mockup: they only borrow the palette. Settings (backup, restore, cut-outs) opens from
-    the icon in the header; Mix & match has no header.
+  - Pages that look like the phone share `.phone-page`, `.display`, `.bezel`, `.hinge` and `.controls`. Saved looks still has
+    the plain header until number 2. The dialogs have no mockup: they only borrow the palette.
 
 ## Redesign plan (branch `y2k-redesign`)
 
-Four mockups are the final design: D (Mix & match), F (closed phone), G (new message), H (speed dial).
-**Build one stage at a time, then explain how to test it and stop. When the owner says "next": commit, push and start the
-next stage.** Skip anything already done. Keep all clothes and looks. Put new data in backups, keep old backups working, and test that.
+Mockups by letter: D (Mix & match), I (Closet), H (speed dial), J (all looks), G (new message), F (closed phone).
+**Build one number at a time, then explain how to test it and stop. When the owner says "next": commit, push and build the
+next one.** Skip anything already done. Keep all clothes and looks. Put new data in backups, keep old backups working, and test that.
 
-1. **D, Mix & match** (built): the outfit fills an arched window with a terracotta wall, pieces overlapping, arrows on the teal
-   shutters, then Shuffle, Undo, Save and locks. Display: WHAT TO WEAR? and LOOK 01.
-2. **Tidy cut-outs**: an Adjust button with crop, an eraser, a restore brush, undo and zoom. Never change the original photo.
-3. **H, Saved looks as speed dial**: unlimited looks, each in one or more categories: Office, Casual, Going out, plus their own.
-   Layout: the chosen look on an aqua screen with See all (top left) and Edit (top right); below the hinge, category tabs
-   with +; then keys 1 to 9 per category (number in Anton, name like Dinner, small outfit; the chosen key is teal; empty
-   keys are dashed outlines saying Add look). Display: GOING OUT and 1 DINNER. Add an All looks view. Edit opens the look
-   in Mix & match. Deleting a category never deletes looks.
-4. **G, messages**: a "Wore this" button that saves the date. At most one message a day, inside the app, from a piece not worn
+- **D, Mix & match** (done): the outfit fills an arched window in a terracotta wall, pieces overlapping, arrows on the teal
+  shutters, then Shuffle, Undo, Save and locks. Display: WHAT TO WEAR? and LOOK 01.
+
+1. **I, Closet** (built): a plaster wall with each piece in its own lit arch on a bronze shelf, two columns, different heights, no
+   cards. Display: MY CLOSET and the number of pieces. Only the wall scrolls. Below the hinge: type tabs, then Search, Add
+   piece and Settings (backup, restore and cut-out options). Pictures load while scrolling.
+2. **H, Speed dial**: the first thing in Saved looks. Unlimited looks, each in one or more categories: Office, Casual, Going
+   out, plus their own. Layout: the chosen look on an aqua screen with See all (top left) and Edit (top right); below the
+   hinge, category tabs with +; then keys 1 to 9 per category (number in Anton, name like Dinner, small outfit; the chosen
+   key is teal; empty keys are dashed outlines saying Add look). Display: GOING OUT and 1 DINNER. Edit opens the look in
+   Mix & match. Deleting a category never deletes looks. **J** is the page See all opens: every look as a tilted instant
+   photo with its name and the date it was saved.
+3. **G, New message**: a "Wore this" button that saves the date. At most one message a day, inside the app, from a piece not worn
    in 3 weeks. Layout: the piece large on the aqua screen, a dark dot-matrix panel over the lower part (FROM: YOUR HEELS in
    aqua; MISS ME? YOU HAVEN'T WORN ME IN 3 WEEKS. I'D LOOK SO GOOD WITH YOUR JEANS. XOXO in pink), then "Style them now"
    (teal; opens Mix & match with that piece locked) and "Not today" (pale pink). Display: 1 NEW MESSAGE and the time.
-5. **F, the closed phone**: a chocolate lid with a teal camera lens; an outer display with the time, day and date, a saved look
-   on aqua, and an envelope with 1 NEW MESSAGE; EMMA'S CLOSET below it, a teal "Flip open" button, the hinge, and a peek of
-   the pink keypad. Flips open with a smooth animation, once a day, and can be skipped or turned off.
+   That piece also gets a small MISS ME? sign in the Closet.
+4. **F, Flip open**: the closed phone when the app starts. A chocolate lid with a teal camera lens; an outer display with the
+   time, day and date, a saved look on aqua, and an envelope with 1 NEW MESSAGE; EMMA'S CLOSET below it, a teal "Flip open"
+   button, the hinge, and a peek of the pink keypad. Flips open with a smooth animation, once a day, and can be skipped or
+   turned off.
+5. **Tidy cut-outs**: an Adjust button with crop, an eraser, a restore brush, undo and zoom. Never change the original photo.
 
 ## Other rules
 
@@ -85,6 +92,8 @@ next stage.** Skip anything already done. Keep all clothes and looks. Put new da
   really starts and ends, so the pieces overlap like a real outfit. Locked pieces ignore shuffle, undo, swipes and arrows.
   Locks and undo steps aren't saved. `pieceName()` finds a word like jeans or heels in the description for labels.
   Looks are numbered from the oldest.
+- Closet: `arrange()` in `app.js` puts each arch in the shorter column, in units of 1% of the wall's width. Pictures are added by
+  an IntersectionObserver when an arch comes near and removed when it is far away, to keep phones quick.
 - A look is `{ id, top, bottom, shoes, addedAt }`, where top/bottom/shoes are item ids and `id` is
   those three joined, so the same outfit can't be saved twice. Deleting an item deletes its looks.
 - A backup is one JSON file: `{ app: "outfit-app", version: 2, exportedAt, items, looks }`.
