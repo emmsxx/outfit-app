@@ -109,7 +109,8 @@ wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore 
   Never delete a file that was in `FILES` in the version people already have: their copy then fails to update and
   shows the old app once more. Take it out of `FILES` first and delete it in a later release
   (waiting for this: everything in `art/` except `glint.svg`, plus `fonts/bagel-fat-one-latin.woff2` and `fonts/OFL.txt`).
-- `manifest.webmanifest` and `icons/`: the name and icon on the home screen.
+- `manifest.webmanifest` and `icons/`: the name and icon on the home screen. The icon is a glowing pink dot-matrix hanger on dark chocolate. The owner chose it:
+  don't redesign it. The PNGs are drawn from `icons/icon.svg` (not in `FILES`), full square. In the maskable one the dots are at 80%, inside Android's safe circle, and the faint dots run on to the edges.
 - Mix & match: `document.body.dataset.page` picks each page's look in `style.css`. Locked pieces ignore shuffle, undo, swipes and arrows.
   Rows loop: `renderMix()` adds a copy of the last piece before the first and of the first after the last, so a slide's place in the track
   isn't its piece's index: use `slideAt()` and `slidesOf()`. One piece: no copies, no arrows. Locks and undo steps aren't saved. `pieceName()` finds a word like jeans or heels in the description for labels.
