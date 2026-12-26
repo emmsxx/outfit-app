@@ -380,8 +380,8 @@ async function keepFit() {
   await fitWork;
   try {
     await db.save({ items: [items.find((item) => item.id === id)] });
-  } catch (error) {
-    toast(storageMessage(error));
+  } catch {
+    // db.js has told them
   }
 }
 

@@ -29,8 +29,8 @@ async function toggleWorn(pieces) {
   });
   try {
     await db.save({ items: changed });
-  } catch (error) {
-    toast(storageMessage(error));
+  } catch {
+    // db.js has told them
     return false;
   }
   pieces.forEach((item, i) => { item.worn = changed[i].worn; }); // the same objects are in use on every page
@@ -166,7 +166,7 @@ function writeMessage() {
 
 function storeMessages() {
   messages.length = Math.min(messages.length, MESSAGES_MAX);
-  localStorage.setItem(MESSAGES_KEY, JSON.stringify(messages));
+  keepSetting(MESSAGES_KEY, JSON.stringify(messages));
   showUnread();
 }
 

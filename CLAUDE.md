@@ -74,6 +74,9 @@ wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore 
   `occasions` are category ids (or office/casual/going-out, which stay when their category is deleted): read them with `occasionsOf()`.
   Only photo and type are required. Older items have `colour`, `season` and `style`: `upgradeItem()` turns them into the new kind each time they are read
   (Casual to Casual, Dressy to Going out). Other fields can be missing in old items too. Without a name, `automaticName()` is shown.
+- `safety.js`: protects the closet. Every failed change in `db.js` opens the "That wasn't saved" window (`saveFailed()`), so callers don't
+  need their own message. Use `keepSetting()`, never `localStorage.setItem`. `askToKeep()` asks for permanent storage. The backup reminder (10 new
+  pieces or 14 days, `backupReminder()`) is a strip above the closet wall and a dot on Settings; its cross hides it for 3 days.
 - `tagging.js`: the "Tag it for me" button. It must never get in the way of adding by hand. It is
   switched off by `TAGGING_ON = false` at the top of the file. When on, the button shows only on
   localhost, until the helper is deployed (`HELPER_URL`). Season and description work without it.
@@ -145,7 +148,7 @@ wall of lit arches; only the wall scrolls), the speed dial and All looks, "Wore 
 
 Meant for GitHub Pages, serving `main` at https://emmsxx.github.io/outfit-app/, so pushing publishes.
 On a free GitHub account this needs a public repository, and the site itself is always public. The app lives in a subfolder: keep all paths relative
-(`style.css`, never `/style.css`).
+(`style.css`, never `/style.css`). `.nojekyll` makes Pages serve the files exactly as they are: keep it.
 
 ## Tests
 

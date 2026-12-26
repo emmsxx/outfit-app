@@ -120,6 +120,28 @@ test("a photo and a type are enough", () => {
   assert.equal(openApp()("automaticName(input)", item), "Top");
 });
 
+test("the backup reminder comes after 10 new pieces or 2 weeks", () => {
+  const DAY = 864e5;
+  const now = Date.parse("2026-12-25T12:00:00Z");
+  const reminder = (pieces, { age = 1, backup = null, later = null } = {}) => {
+    const app = openApp();
+    app("items = input", Array.from({ length: pieces }, (_, i) => ({ id: `${i}`, addedAt: now - age * DAY })));
+    if (backup !== null) app("localStorage.setItem(LAST_BACKUP_KEY, input), 0", new Date(now - backup * DAY).toISOString());
+    if (later !== null) app("localStorage.setItem(BACKUP_LATER_KEY, input), 0", now + later * DAY);
+    return app("backupReminder(input)", now);
+  };
+  assert.equal(reminder(0, { backup: 90 }), null);
+  assert.equal(reminder(9), null);
+  assert.equal(reminder(10), "10 new pieces to back up");
+  assert.equal(reminder(10, { age: 5, backup: 2 }), null); // already in the backup
+  assert.equal(reminder(1, { age: 13 }), null);
+  assert.equal(reminder(1, { age: 14 }), "No backup made yet");
+  assert.equal(reminder(1, { age: 40, backup: 13 }), null);
+  assert.equal(reminder(1, { age: 40, backup: 14 }), "Last backup: 14 days ago");
+  assert.equal(reminder(10, { later: 1 }), null);
+  assert.equal(reminder(10, { later: -1 }), "10 new pieces to back up");
+});
+
 test("broken backups are refused", () => {
   const app = openApp();
   for (const broken of [{ colours: ["plaid"] }, { seasons: [] }, { occasions: [3] }, { photo: "x" }, { type: "hat" }]) {

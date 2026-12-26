@@ -14,6 +14,7 @@ const FILES = [
   "flip.js",
   "db.js",
   "app.js",
+  "safety.js",
   "mix.js",
   "outfit.js",
   "looks.js",

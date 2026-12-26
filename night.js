@@ -49,7 +49,7 @@ const isOn = (name) => localStorage.getItem(SWITCHES[name]) !== "off";
 function setSwitch(name, on) {
   if (on !== isOn(name)) {
     if (on) localStorage.removeItem(SWITCHES[name]);
-    else localStorage.setItem(SWITCHES[name], "off");
+    else keepSetting(SWITCHES[name], "off");
   }
   $(`${name}-on`).checked = on;
 }

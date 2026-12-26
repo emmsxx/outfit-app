@@ -17,6 +17,8 @@ const db = (() => {
         }
       };
       request.onsuccess = () => {
+        // Phones sometimes close the storage of an app in the background. The next save then opens it again.
+        request.result.onclose = () => { opening = undefined; };
         // Lets a newer version of the app, open in another tab, update the storage.
         request.result.onversionchange = () => request.result.close();
         resolve(request.result);
@@ -24,18 +26,31 @@ const db = (() => {
       request.onerror = () => reject(request.error);
       request.onblocked = () => reject(new Error("Open in another tab"));
     });
+    opening.catch(() => { opening = undefined; }); // so the next try starts afresh
     return opening;
   }
 
   // Resolves only once the data is safely written, not just requested.
   // Everything in one call succeeds together or not at all.
   async function run(mode, work) {
+    try {
+      return await transact(mode, work);
+    } catch (error) {
+      if (mode === "readwrite") {
+        saveFailed(error); // safety.js: always tell them
+        error.unsaved = true;
+      }
+      throw error;
+    }
+  }
+
+  async function transact(mode, work) {
     const database = await open();
     return new Promise((resolve, reject) => {
-      const transaction = database.transaction(STORES, mode);
+      const transaction = database.transaction(STORES, mode, { durability: "strict" }); // really on the disk
       const result = work((name) => transaction.objectStore(name));
       transaction.oncomplete = () => resolve(result);
-      transaction.onerror = transaction.onabort = () => reject(transaction.error);
+      transaction.onerror = transaction.onabort = () => reject(transaction.error ?? new Error("Storage stopped"));
     });
   }
 

@@ -22,8 +22,8 @@ const myPhone = () => ({ case: document.documentElement.dataset.case, charm: doc
 
 function choosePhone(caseName, charmName) {
   dressPhone(caseName, charmName);
-  localStorage.setItem(CASE_KEY, myPhone().case);
-  localStorage.setItem(CHARM_KEY, myPhone().charm);
+  keepSetting(CASE_KEY, myPhone().case);
+  keepSetting(CHARM_KEY, myPhone().charm);
   $("phone-summary").textContent = phoneSummary();
 }
 

@@ -41,7 +41,7 @@
   <header>
     <a href="#message" id="open-messages" class="bar-key" aria-label="Messages"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17v12.5h-17zM3.5 6.5l8.5 7 8.5-7"/></svg><b id="unread" hidden></b></a>
     <h1>Emma's closet</h1>
-    <a href="#settings" id="open-settings" class="bar-key" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M18.5 8H20M4 16h1.5M11 16h9"/><circle cx="15.8" cy="8" r="2.6"/><circle cx="8.2" cy="16" r="2.6"/></svg></a>
+    <a href="#settings" id="open-settings" class="bar-key" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M18.5 8H20M4 16h1.5M11 16h9"/><circle cx="15.8" cy="8" r="2.6"/><circle cx="8.2" cy="16" r="2.6"/></svg><b id="backup-dot" hidden></b></a>
   </header>
 
   <main>
@@ -58,6 +58,11 @@
             <span id="carry-on-text" role="status"></span>
             <button type="button" id="carry-on-start" class="button quiet">Carry on</button>
             <button type="button" id="carry-on-forget" aria-label="Forget these"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          </div>
+          <div id="backup-strip" hidden>
+            <span id="backup-strip-text" role="status"></span>
+            <button type="button" id="backup-strip-start" class="button quiet">Back up</button>
+            <button type="button" id="backup-strip-later" aria-label="Not now"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
           </div>
           <div id="wall" class="wall" tabindex="-1">
             <p id="empty" class="wall-empty" hidden></p>
@@ -158,6 +163,8 @@
           <h2>My clothes</h2>
           <div class="settings-card">
             <div><span>Back up</span><small id="last-backup"></small><button type="button" id="save-backup" class="button quiet">Back up</button></div>
+            <div><span>Space used</span><small id="space-used"></small></div>
+            <div><span>Permanent storage</span><small id="kept-safe"></small><button type="button" id="ask-to-keep" class="button quiet" hidden>Ask</button></div>
             <div><span>Restore</span><small>From a backup file</small><button type="button" id="restore-backup" class="button quiet">Restore</button></div>
             <div><span>Cut-outs</span><small>Turn your photos into stickers</small><button type="button" id="open-cutouts" class="button quiet">Open</button></div>
           </div>
@@ -486,8 +493,19 @@
     </form>
   </dialog>
 
+  <!-- When something couldn't be saved. It can lie on top of any other window -->
+  <dialog id="unsaved-dialog" role="alertdialog" aria-labelledby="unsaved-title" aria-describedby="unsaved-text">
+    <h2 id="unsaved-title">That wasn't saved</h2>
+    <p id="unsaved-text"></p>
+    <p>What was already saved is still there.</p>
+    <div class="actions">
+      <button type="button" class="button primary" data-close>OK</button>
+    </div>
+  </dialog>
+
   <script src="db.js"></script>
   <script src="app.js"></script>
+  <script src="safety.js"></script>
   <script src="mix.js"></script>
   <script src="outfit.js"></script>
   <script src="looks.js"></script>

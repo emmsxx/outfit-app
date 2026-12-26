@@ -45,7 +45,7 @@ setInterval(() => { if (!cover.hidden) showCoverTime(); }, 5000);
 
 async function openPhone(animate) {
   if (cover.hidden || flipping) return;
-  localStorage.setItem(FLIP_KEY, todayIs());
+  keepSetting(FLIP_KEY, todayIs());
   if (animate && !calm()) {
     cover.classList.add("opening");
     const timing = { duration: 850, easing: "cubic-bezier(0.5, 0, 0.3, 1)", fill: "forwards" };

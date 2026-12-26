@@ -104,6 +104,7 @@ h1 { margin: 0; padding: 1px 9px; border-radius: 9px; background: var(--plate); 
 .bar-key .icon { stroke-width: 1.7; }
 .bar-key[aria-current] { background: var(--teal-gloss); color: #fff; }
 #unread { position: absolute; top: -5px; right: -6px; display: grid; place-items: center; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 11px; background: var(--dots); color: var(--choc-dark); font-size: 0.8125rem; font-weight: 600; line-height: 1; }
+#backup-dot { position: absolute; top: 0; right: 0; width: 12px; height: 12px; border: 2px solid var(--choc-dark); border-radius: 50%; background: var(--dots); }
 
 h2 { margin: 0 0 14px; color: var(--teal); font-size: 1.25rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
 hr { width: 100%; height: 1px; margin: 16px 0; border: 0; background: var(--divider); }
@@ -458,12 +459,13 @@ nav a:focus-visible, .bar-key:focus-visible { outline-color: #fff; outline-offse
 #search { flex: 1; min-width: 0; height: 40px; padding: 0 14px; border: 1px solid var(--bronze); border-radius: 20px; background: var(--pink-light); color: var(--choc-dark); font: inherit; appearance: none; }
 #search::-webkit-search-cancel-button { display: none; }
 #search::placeholder { color: rgb(38 18 12 / 68%); }
-/* Photos or cut-outs that are waiting */
-#carry-on { flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 4px 6px 12px; background: var(--choc-dark); border-bottom: 1px solid var(--bronze); color: var(--pink); font-weight: 600; }
-#carry-on-text { flex: 1; min-width: 0; }
-#carry-on-start { color: var(--choc-dark); }
-#carry-on-forget { flex: none; display: grid; place-items: center; width: 44px; height: 40px; padding: 0; border: 0; background: none; color: var(--pink); cursor: pointer; }
-#carry-on-forget:focus-visible { outline-color: var(--pink); }
+/* Photos or cut-outs that are waiting, or a reminder to back up. Never both */
+#carry-on, #backup-strip { flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 4px 6px 12px; background: var(--choc-dark); border-bottom: 1px solid var(--bronze); color: var(--pink); font-weight: 600; }
+#carry-on-text, #backup-strip-text { flex: 1; min-width: 0; }
+#carry-on-start, #backup-strip-start { color: var(--choc-dark); }
+#carry-on-forget, #backup-strip-later { flex: none; display: grid; place-items: center; width: 44px; height: 40px; padding: 0; border: 0; background: none; color: var(--pink); cursor: pointer; }
+#carry-on-forget:focus-visible, #backup-strip-later:focus-visible { outline-color: var(--pink); }
+#carry-on:not([hidden]) + #backup-strip { display: none; }
 #search-close { display: grid; place-items: center; width: 44px; height: 40px; padding: 0; border: 0; background: none; color: var(--pink); }
 #search-close:focus-visible { outline-color: var(--pink); }
 .wall { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; container-type: inline-size; scrollbar-width: none; }

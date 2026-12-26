@@ -72,9 +72,10 @@ async function addSeveral(files) {
     }
     if (broken) problem = `${count(broken, "photo")} couldn't be opened. Please try a JPG or PNG.`;
   } catch (error) {
-    problem = error?.name === "QuotaExceededError" ? "Your phone is out of space for this app, so some photos were left out." : storageMessage(error);
+    saveFailed(error);
+    problem = isFull(error) ? "Your phone is out of space for this app, so some photos were left out." : storageMessage(error);
   }
-  navigator.storage?.persist?.();
+  askToKeep();
   lineOff = false; // a new batch may ask about the download again
   if (!inTheForm()) return showCarryOn();
   $("save-item").disabled = false;
@@ -152,7 +153,7 @@ function photoToCut(id) {
 
 function setLine(ids) {
   line = ids;
-  localStorage.setItem(LINE_KEY, JSON.stringify(line));
+  keepSetting(LINE_KEY, JSON.stringify(line));
 }
 
 function joinLine(id) {
@@ -186,6 +187,10 @@ async function runLine() {
     } catch (error) {
       if (error.kind === "cancelled" && (linePaused || photoToCut(id) !== source)) continue;
       const empty = error.kind === "empty" || error.name === "EncodingError";
+      if (error.unsaved) { // they have been told. It stays in line, to carry on later
+        lineOff = true;
+        continue;
+      }
       if (inForm(id)) $("cutout-note").textContent = CUTOUT_PROBLEMS[error.kind] ?? CUTOUT_PROBLEMS.engine;
       if (empty) setLine(line.filter((other) => other !== id));
       else {

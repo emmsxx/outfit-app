@@ -127,7 +127,7 @@ async function ensureDownloaded(key) {
       $("download-message").textContent = "Downloading…";
       try {
         await downloadFiles(files, (part) => { $("download-progress").value = part; }, controller.signal);
-        navigator.storage?.persist?.();
+        askToKeep();
         finished = key;
         dialog.close();
       } catch (error) {
@@ -172,7 +172,7 @@ function stopCutoutWorker() {
 async function runModel(key, input) {
   const { file, size } = CUTOUT_MODELS[key];
   // If the phone closes the whole app for using too much memory, this is still here next time.
-  localStorage.setItem(CUTOUT_RUNNING_KEY, key);
+  keepSetting(CUTOUT_RUNNING_KEY, key);
   let timer;
   try {
     cutoutWorker ??= new Worker("cutout-worker.js");
@@ -384,7 +384,7 @@ async function cutOut(photoUrl, crop = WHOLE_PHOTO) {
 /* ---------- Choosing a model ---------- */
 
 function setModel(key) {
-  localStorage.setItem(CUTOUT_MODEL_KEY, key);
+  keepSetting(CUTOUT_MODEL_KEY, key);
   if (cutoutWorker && !stopRun) stopCutoutWorker();
   showModelChoice();
 }

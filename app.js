@@ -47,6 +47,7 @@ function showPage() {
     $("backup-message").textContent = "";
     drawDots($("settings-title"), "SETTINGS");
     showLastBackup();
+    showStorage();
   }
   for (const name of Object.keys(PAGES)) $(`page-${name}`).hidden = name !== page;
   for (const link of document.querySelectorAll("nav a, header a")) {
@@ -72,6 +73,7 @@ async function refresh() {
   renderLooks();
   showUnread();
   showCarryOn();
+  showReminder();
 }
 
 // Pieces from before had one colour, one season and a style. They are read as the new kind here, and stored that way
@@ -432,7 +434,9 @@ async function shrinkPhoto(file, maxSide = PHOTO_MAX_SIDE, quality = 0.82) {
     context.fillStyle = "#fff"; // JPEG has no transparency
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL("image/jpeg", quality);
+    const small = canvas.toDataURL("image/jpeg", quality);
+    if (!small.startsWith("data:image/jpeg")) throw new Error("Out of memory"); // never save an empty picture
+    return small;
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -497,7 +501,7 @@ async function saveItem() {
   $("save-item").disabled = true;
   try {
     await db.save({ items: [item] });
-    navigator.storage?.persist?.(); // ask the browser not to clear the closet
+    askToKeep();
     if (draft) await extra.remove("waiting", [draft.id]).catch(() => {}); // it is in the closet now, so waitingIds() drops it anyway
     await refresh();
     if (draft) await openNext();
@@ -533,15 +537,17 @@ $("add").addEventListener("click", () => openForm());
 function showLastBackup() {
   const saved = localStorage.getItem(LAST_BACKUP_KEY);
   const day = saved && dayOf(new Date(saved));
-  $("last-backup").textContent = !saved ? "Not saved yet" : day === todayIs() ? "Last saved today"
-    : `Last saved ${new Date(saved).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`;
+  const pieces = piecesSinceBackup();
+  $("last-backup").textContent = (!saved ? "Not saved yet" : day === todayIs() ? "Last saved today"
+    : `Last saved ${new Date(saved).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`)
+    + (saved && pieces ? `, ${count(pieces, "new piece")} since` : "");
 }
 
-$("save-backup").addEventListener("click", async () => {
-  if (!items.length) {
-    $("backup-message").textContent = "There is nothing to back up yet.";
-    return;
-  }
+$("save-backup").addEventListener("click", async () => { $("backup-message").textContent = await makeBackup(); });
+
+// Returns what to tell them.
+async function makeBackup() {
+  if (!items.length) return "There is nothing to back up yet.";
   const exportedAt = new Date().toISOString();
   const text = JSON.stringify({ app: "outfit-app", version: 4, exportedAt, items, looks, categories, messages, settings: { ...allSwitches(), ...myPhone() } });
   const file = new File([text], `closet-backup-${exportedAt.slice(0, 10)}.json`, { type: "application/json" });
@@ -553,16 +559,15 @@ $("save-backup").addEventListener("click", async () => {
       download(file);
     }
   } catch (error) {
-    if (error.name === "AbortError") {
-      $("backup-message").textContent = "Backup cancelled.";
-      return;
-    }
+    if (error.name === "AbortError") return "Backup cancelled.";
     download(file);
   }
-  localStorage.setItem(LAST_BACKUP_KEY, exportedAt);
+  keepSetting(LAST_BACKUP_KEY, exportedAt);
+  localStorage.removeItem(BACKUP_LATER_KEY);
   showLastBackup();
-  $("backup-message").textContent = `Backup made: ${contents({ items, looks })}. Check that the file is where you want it.`;
-});
+  showReminder();
+  return `Backup made: ${contents({ items, looks })}. Check that the file is where you want it.`;
+}
 
 function download(file) {
   const link = document.createElement("a");
@@ -589,8 +594,14 @@ $("restore-input").addEventListener("change", async (event) => {
     return;
   }
   try {
+    const fresh = !items.length && !localStorage.getItem(LAST_BACKUP_KEY);
     await db.save(mergeBackup(restored));
+    askToKeep();
+    // On a new phone, everything here is in that file, so that was the last backup.
+    if (fresh && Date.parse(restored.exportedAt)) keepSetting(LAST_BACKUP_KEY, restored.exportedAt);
     await refresh();
+    showLastBackup();
+    showStorage();
     restoreMessages(restored.messages);
     restoreSwitches(restored.settings);
     choosePhone(restored.settings?.case, restored.settings?.charm);
@@ -613,6 +624,7 @@ function readBackup(text) {
   const backupMessages = backup.messages ?? []; // added later
   if (!backupMessages.every(isValidMessage)) throw new Error("Broken message");
   return {
+    exportedAt: backup.exportedAt,
     items: backup.items.map(({ id, photo, type, colour, style, season, colours, seasons, occasions, addedAt, name, worn = [], fit, description = "", cutout = null, mask = null, show = "original" }) =>
       ({ id, photo, cutout, mask, show, type, ...(colours ? { colours, seasons, occasions } : { colour, style, season }), name: name?.slice(0, PIECE_NAME_MAX), description: description.slice(0, DESCRIPTION_MAX), worn, fit, addedAt })),
     looks: backupLooks.map(({ top, bottom, shoes, addedAt, name = "", categories: groups = [] }) =>
@@ -710,7 +722,7 @@ const count = (number, noun) => `${number} ${noun}${number === 1 ? "" : "s"}`;
 const contents = (saved) => `${count(saved.items.length, "piece")} and ${count(saved.looks.length, "saved look")}`;
 
 function storageMessage(error) {
-  return error?.name === "QuotaExceededError"
+  return isFull(error)
     ? "Your phone is out of space for this app, so nothing was saved."
     : "Something went wrong and nothing was changed. Please try again.";
 }
@@ -737,6 +749,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (["#message", "#my-phone"].includes(location.hash)) showPage(); // now that the clothes are loaded
     checkMessages();
     renderCover();
+    if (items.length) askToKeep().then(() => { if (page === "settings") showStorage(); });
+    if (page === "settings") { showLastBackup(); showStorage(); }
   }, () => {
     location.hash = "closet";
     $("empty").hidden = false;

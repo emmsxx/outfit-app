@@ -74,7 +74,7 @@ function renderLooks() {
   $("dial-tabs").replaceChildren(...categories.map(({ id, name }) => createTab(name, id === activeCategory, () => {
     activeCategory = id;
     activeKey = 0;
-    localStorage.setItem(ACTIVE_CATEGORY_KEY, id);
+    keepSetting(ACTIVE_CATEGORY_KEY, id);
     renderLooks();
   })));
   $("dial-tabs").querySelector("[aria-pressed=true]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -216,8 +216,8 @@ async function saveLook(look, old = null, wanted = null) {
   const changed = placeOnKeys(look, old, wanted);
   try {
     await db.change({ looks: [look], categories: changed }, { looks: old && old.id !== look.id ? [old.id] : [] });
-  } catch (error) {
-    toast(storageMessage(error));
+  } catch {
+    // db.js has told them
     return false;
   }
   looks = [look, ...looks.filter(({ id }) => id !== look.id && id !== old?.id)].sort((a, b) => b.addedAt - a.addedAt);
@@ -305,8 +305,8 @@ $("look-delete").addEventListener("click", async () => {
   const { id } = lookForm.old;
   try {
     await db.remove({ looks: [id] });
-  } catch (error) {
-    toast(storageMessage(error));
+  } catch {
+    // db.js has told them
     return;
   }
   looks = looks.filter((look) => look.id !== id);
@@ -373,7 +373,7 @@ $("category-form").addEventListener("submit", async (event) => {
   if (!nameIsFree(name)) return;
   const id = `c-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   activeCategory = id;
-  localStorage.setItem(ACTIVE_CATEGORY_KEY, id);
+  keepSetting(ACTIVE_CATEGORY_KEY, id);
   const order = Math.max(-1, ...categories.map((category) => category.order)) + 1;
   if (await storeCategory({ id, name, order, keys: [] })) $("categories-dialog").close();
 });
